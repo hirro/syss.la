@@ -1,0 +1,28 @@
+[
+  {
+    "id": "1762600000000",
+    "name": "Acme Corp",
+    "archived": false,
+    "invoiceRef": "PO-1042",
+    "notes": null,
+    "rate": 950,
+    "currency": "SEK",
+    "vat": 25,
+    "billingAddress": "Storgatan 1\n111 22 Stockholm",
+    "costPlace": null
+  },
+  {
+    "id": "b7e0a7c4-58b1-4d0c-9a53-0d0a4f1f9a10",
+    "name": "Nordwind GmbH",
+    "rate": 87.5,
+    "currency": "EUR",
+    "vat": 0
+  },
+  {
+    "id": "1762600000002",
+    "name": "Förening utan timpris",
+    "archived": true,
+    "currency": "SEK",
+    "vat": 25
+  }
+]

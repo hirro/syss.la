@@ -38,6 +38,7 @@ yarn-error.*
 
 app-example
 
-# generated native folders
-/ios
-/android
+# Xcode and Swift packages
+xcuserdata/
+DerivedData/
+.build/

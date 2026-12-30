@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://syss.la/schema/time-storage.schema.json",
+  "title": "syss.la time data",
+  "description": "One file: customers, projects, or the time entries of one UTC date. See README.md.",
+  "anyOf": [
+    { "$ref": "#/$defs/customers" },
+    { "$ref": "#/$defs/projects" },
+    { "$ref": "#/$defs/timeEntries" }
+  ],
+  "$defs": {
+    "id": { "type": "string", "minLength": 1 },
+    "text": { "type": ["string", "null"] },
+    "customers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "archived": { "type": ["boolean", "null"] },
+          "rate": { "type": ["number", "null"], "description": "Hourly rate excluding VAT" },
+          "currency": { "$ref": "#/$defs/text", "description": "ISO 4217 code, SEK if missing" },
+          "vat": { "type": ["number", "null"], "description": "Percent, for example 25" },
+          "invoiceRef": { "$ref": "#/$defs/text" },
+          "costPlace": { "$ref": "#/$defs/text" },
+          "billingAddress": { "$ref": "#/$defs/text" },
+          "notes": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "customerId", "name"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "customerId": { "$ref": "#/$defs/id" },
+          "name": { "type": "string" },
+          "archived": { "type": ["boolean", "null"] },
+          "code": { "$ref": "#/$defs/text" },
+          "notes": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "timeEntries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "customerId", "start"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "customerId": { "$ref": "#/$defs/id" },
+          "projectId": { "$ref": "#/$defs/text" },
+          "start": { "type": "string", "format": "date-time" },
+          "end": { "type": ["string", "null"], "format": "date-time" },
+          "durationMinutes": { "type": ["integer", "null"], "minimum": 0 },
+          "note": { "$ref": "#/$defs/text" }
+        }
+      }
+    }
+  }
+}

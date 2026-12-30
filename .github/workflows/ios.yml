@@ -1,0 +1,53 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'shared/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', 'shared/**', '.github/workflows/ios.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Data format and core tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install check-jsonschema && shared/validate.sh
+      - run: docker run --rm -v "$PWD:/repo" -w /repo/ios/SysslaCore swift:6.2-noble swift test
+
+  app:
+    name: Build and launch the app
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          xcodebuild build -project ios/Syssla.xcodeproj -scheme Syssla -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Launch with sample data and take screenshots
+        run: |
+          device=$(xcrun simctl list devices available --json | jq -r \
+            '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/Syssla.app
+          mkdir screenshots
+          for tab in timer report customers settings; do
+            xcrun simctl launch --terminate-running-process "$device" com.arnellconsulting.syssla \
+              -demoData YES -selectedTab "$tab"
+            sleep 8
+            xcrun simctl io "$device" screenshot "screenshots/$tab.png"
+            # The app must still be running, so a crash after launch fails the job.
+            xcrun simctl spawn "$device" launchctl list | grep com.arnellconsulting.syssla
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots

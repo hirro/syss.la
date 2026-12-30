@@ -1,0 +1,11 @@
+{
+  "timeZone": "Europe/Stockholm",
+  "year": 2025,
+  "month": 11,
+  "totalMinutes": 330,
+  "customers": [
+    { "customerId": "1762600000000", "minutes": 215, "amount": 3404.17, "currency": "SEK" },
+    { "customerId": "1762600000002", "minutes": 45 },
+    { "customerId": "b7e0a7c4-58b1-4d0c-9a53-0d0a4f1f9a10", "minutes": 70, "amount": 102.08, "currency": "EUR" }
+  ]
+}

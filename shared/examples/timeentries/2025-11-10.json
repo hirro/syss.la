@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1762761600000",
+    "customerId": "1762600000000",
+    "projectId": "5a1f7d6e-0d3a-4f27-8a5b-6b2f5f0f7c01",
+    "start": "2025-11-10T08:00:00.123Z",
+    "end": "2025-11-10T10:30:00.000Z",
+    "durationMinutes": 135,
+    "note": "Paused for 15 minutes, so shorter than end minus start"
+  },
+  {
+    "id": "0f0c9d8e-7a7b-4a0e-8e35-3d2f0b7f1a01",
+    "customerId": "1762600000000",
+    "projectId": "5a1f7d6e-0d3a-4f27-8a5b-6b2f5f0f7c02",
+    "start": "2025-11-10T13:00:00+01:00",
+    "end": "2025-11-10T13:20:00+01:00",
+    "note": "Edited by hand: other offset, no duration"
+  },
+  {
+    "id": "0f0c9d8e-7a7b-4a0e-8e35-3d2f0b7f1a02",
+    "customerId": "b7e0a7c4-58b1-4d0c-9a53-0d0a4f1f9a10",
+    "start": "2025-11-10T14:00:00.000Z",
+    "end": "2025-11-10T15:10:00.000Z",
+    "durationMinutes": 70
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "id": "5a1f7d6e-0d3a-4f27-8a5b-6b2f5f0f7c01",
+    "customerId": "1762600000000",
+    "name": "Web shop",
+    "code": "WEB"
+  },
+  {
+    "id": "5a1f7d6e-0d3a-4f27-8a5b-6b2f5f0f7c02",
+    "customerId": "1762600000000",
+    "name": "Support"
+  }
+]

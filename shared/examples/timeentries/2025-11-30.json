@@ -1,0 +1,18 @@
+[
+  {
+    "id": "1764500400000",
+    "customerId": "1762600000002",
+    "start": "2025-11-30T11:00:00.000Z",
+    "end": "2025-11-30T11:45:00.000Z",
+    "durationMinutes": 45,
+    "note": "Möte"
+  },
+  {
+    "id": "1764544200000",
+    "customerId": "1762600000000",
+    "start": "2025-11-30T23:10:00.000Z",
+    "end": "2025-11-30T23:40:00.000Z",
+    "durationMinutes": 30,
+    "note": "1 December in Stockholm, so not in the November report"
+  }
+]
