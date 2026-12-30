@@ -18,7 +18,7 @@ import Testing
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "test.store")
 
-        var state = AppState(records: try HoursImport(files: exampleFiles()).records)
+        var state = AppState(records: example)
         state.startTimer(customerId: "a", projectId: "p", note: "x", at: .now)
         try Store(url: url).save(state)
         #expect(sorted(try Store(url: url).load()) == sorted(state))

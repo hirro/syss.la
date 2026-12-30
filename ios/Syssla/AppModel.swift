@@ -59,27 +59,6 @@ final class AppModel {
             notice = "Your last change could not be saved. \(error.localizedDescription)"
         }
     }
-
-    /// Copies the old app's data from GitHub. Neither the repository nor the token is kept.
-    func importHours(from name: String, token: String) async throws {
-        guard let repository = GitHubRepository(name: name, token: token) else {
-            throw ImportError.invalidName
-        }
-        let hours = try await HoursImport(from: repository)
-        var added = 0
-        update { added = $0.records.addMissing(from: hours.records) }
-        guard !isShowingNotice else { return }  // Saving failed.
-
-        var message = "\(added) of \(hours.records.entries.count) entries were added."
-        if !hours.duplicates.isEmpty {
-            let days = hours.duplicates.map { $0.start.formatted(date: .abbreviated, time: .shortened) }
-            message += """
-                 The old app had stored \(days.count) of them twice with different start times. The later \
-                one was used and these were left out: \(days.joined(separator: ", ")).
-                """
-        }
-        notice = message
-    }
 }
 
 #if DEBUG

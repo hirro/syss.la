@@ -8,7 +8,6 @@
 > **Being rebuilt.** syss.la is becoming a small native iPhone app for tracking billable hours.
 >
 > - [`ios/`](ios/README.md): the new SwiftUI app
-> - [`shared/`](shared/README.md): the old data format, with example files every app is tested against
 > - Everything else in this repository, and the rest of this page, is the current Expo app.
 
 ---

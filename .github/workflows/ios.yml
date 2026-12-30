@@ -3,21 +3,20 @@ name: iOS
 on:
   push:
     branches: [main]
-    paths: ['ios/**', 'shared/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', '.github/workflows/ios.yml']
   pull_request:
-    paths: ['ios/**', 'shared/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', '.github/workflows/ios.yml']
 
 permissions:
   contents: read
 
 jobs:
   core:
-    name: Data format and core tests
+    name: Core tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: pipx install check-jsonschema && shared/validate.sh
       - run: docker run --rm -v "$PWD:/repo" -w /repo/ios/SysslaCore swift:6.2-noble swift test
 
   app:

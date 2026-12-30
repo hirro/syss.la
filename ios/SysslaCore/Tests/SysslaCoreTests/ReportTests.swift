@@ -4,40 +4,20 @@ import Testing
 @testable import SysslaCore
 
 @Suite struct ReportTests {
-    struct Expected: Decodable {
-        struct Line: Decodable, Equatable {
-            var customerId: String
-            var minutes: Int
-            var amount: Double?
-            var currency: String?
-        }
-        var timeZone: String
-        var year: Int
-        var month: Int
-        var totalMinutes: Int
-        var customers: [Line]
-    }
-
-    @Test func matchesTheSharedReport() throws {
-        let data = try Data(contentsOf: sharedFolder.appending(path: "expected/report-2025-11.json"))
-        let expected = try JSONDecoder().decode(Expected.self, from: data)
+    @Test func reportsAMonth() {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: expected.timeZone)!
-        let day = calendar.date(from: DateComponents(year: expected.year, month: expected.month, day: 15))!
-
+        calendar.timeZone = TimeZone(identifier: "Europe/Stockholm")!
         let report = Report(
-            records: try HoursImport(files: exampleFiles()).records,
-            period: calendar.dateInterval(of: .month, for: day)!)
+            records: example,
+            period: calendar.dateInterval(of: .month, for: date("2025-11-15T12:00:00Z"))!)
 
-        #expect(report.totalMinutes == expected.totalMinutes)
-        let lines = report.customers.map {
-            Expected.Line(
-                customerId: $0.customerId, minutes: $0.minutes, amount: $0.amount,
-                currency: $0.amount == nil ? nil : $0.currency)
-        }
-        #expect(lines == expected.customers)
-        #expect(report.totals.map(\.currency) == ["EUR", "SEK"])
+        #expect(report.totalMinutes == 330)
+        #expect(report.customers.map(\.customerId) == ["acme", "forening", "nordwind"])
+        #expect(report.customers.map(\.minutes) == [215, 45, 70])
+        #expect(report.customers.map(\.amount) == [3404.17, nil, 102.08])
         #expect(report.customers[0].projects.map(\.minutes) == [60, 20, 135])
+        #expect(report.totals.map(\.currency) == ["EUR", "SEK"])
+        #expect(report.totals.map(\.amount) == [102.08, 3404.17])
     }
 
     @Test func unchangedTimesKeepTheStoredDuration() {

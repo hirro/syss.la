@@ -1,7 +1,7 @@
 import Foundation
 
-/// Something with a stable id. Decoded from the old app's files in the format of shared/README.md.
-public protocol Record: Decodable, Equatable, Identifiable, Sendable where ID == String {}
+/// Something with an id that never changes.
+public protocol Record: Equatable, Identifiable, Sendable where ID == String {}
 
 public struct Customer: Record {
     public var id: String
@@ -138,16 +138,6 @@ public struct Records: Equatable, Sendable {
         self.projects = projects
         self.entries = entries
     }
-
-    /// Adds the records that are not here yet. A record that is already here is left as it is, so
-    /// importing twice never undoes an edit. Returns the number of entries that were added.
-    public mutating func addMissing(from other: Records) -> Int {
-        customers.addMissing(from: other.customers)
-        projects.addMissing(from: other.projects)
-        let before = entries.count
-        entries.addMissing(from: other.entries)
-        return entries.count - before
-    }
 }
 
 extension Array where Element: Record {
@@ -160,12 +150,14 @@ extension Array where Element: Record {
         }
     }
 
-    fileprivate mutating func addMissing(from other: [Element]) {
-        let known = byID
-        append(contentsOf: other.filter { known[$0.id] == nil })
-    }
-
     var byID: [String: Element] {
         Dictionary(map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
+    }
+}
+
+extension Date {
+    /// Times are kept with millisecond precision.
+    var roundedToMillisecond: Date {
+        Date(timeIntervalSince1970: (timeIntervalSince1970 * 1000).rounded() / 1000)
     }
 }

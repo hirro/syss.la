@@ -6,7 +6,7 @@ database. Rates and amounts are hidden until you unlock them with Face ID, Touch
 or your passcode.
 
 - `Syssla/`: the SwiftUI app
-- `SysslaCore/`: data, storage, import and reports, as a Swift package without any UI
+- `SysslaCore/`: data, storage and reports, as a Swift package without any UI
 
 ## Run it
 
@@ -28,17 +28,16 @@ swift test
 
 The tests also run on Linux, except those of the database.
 
-## Bring your hours from the old app
+## Billable time
 
-This app has the same bundle identifier as the Expo app, so it replaces it on your
-iPhone. It can't read the old app's own storage, only what that app stored on GitHub.
+- An entry's stored duration is what is billed. It is `end - start`, rounded to the
+  nearest minute.
+- An entry belongs to the month in which it started, in the time zone of the iPhone.
+- The amount per customer and month is the total minutes / 60 × the hourly rate,
+  rounded once to two decimals, excluding VAT.
 
-1. Sync the old app, and check that your archived customers are in
-   `customers/customers.json`: the Expo app leaves them out when it uploads.
-2. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new)
-   for only that repository, with read access to **Contents**.
-3. In the new app, enter both under **Settings** and choose **Import**.
+## Coming from the Expo app
 
-The import only reads from GitHub, and the app doesn't keep the token. Importing
-again adds what is missing and never changes what is already there. It also brings
-back entries you deleted after the first import.
+This app has the same bundle identifier, so it replaces the Expo app on your iPhone.
+It starts empty and does not read the old app's data. What the old app synced stays
+in its GitHub repository.

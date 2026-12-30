@@ -103,8 +103,7 @@ private struct EntryRow: View {
             Spacer()
             VStack(alignment: .trailing) {
                 Text(entry.billableMinutes.asHours)
-                // A range can't run backwards, and imported entries are not checked.
-                if let end = entry.end, end >= entry.start {
+                if let end = entry.end {
                     Text(entry.start..<end, format: .interval.hour().minute())
                         .font(.caption).foregroundStyle(.secondary)
                 }
