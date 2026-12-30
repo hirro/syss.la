@@ -3,11 +3,11 @@ import Security
 
 /// Stores the GitHub token. It stays on this device and is not part of backups.
 enum Keychain {
-    private static let query: [CFString: Any] = [
+    private static var query: [CFString: Any] { [
         kSecClass: kSecClassGenericPassword,
         kSecAttrService: "la.syss.github",
         kSecAttrAccount: "token",
-    ]
+    ] }
 
     static func token() -> String? {
         var result: CFTypeRef?
