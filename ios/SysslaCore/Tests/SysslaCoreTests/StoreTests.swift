@@ -36,6 +36,21 @@ import Testing
         #expect(reopened.activeTimer == nil)
     }
 
+    @Test func stoppingATimerLeavesTheOneFromAnotherDevice() throws {
+        let store = try Store(url: nil)
+        var (older, newer) = (AppState(), AppState())
+        older.startTimer(customerId: "a", projectId: nil, note: nil, at: date("2025-11-10T08:00:00Z"))
+        newer.startTimer(customerId: "b", projectId: nil, note: nil, at: date("2025-11-10T09:00:00Z"))
+        try store.save(older)
+        try store.addTimerFromAnotherDevice(newer.activeTimer!)
+
+        var state = try store.load()
+        #expect(state.activeTimer?.customerId == "b")
+        state.stopTimer(at: date("2025-11-10T10:00:00Z"))
+        try store.save(state)
+        #expect(try store.load().activeTimer?.customerId == "a")
+    }
+
     @Test func savingOneChangeLeavesTheRestAlone() throws {
         let store = try Store(url: nil)
         var state = AppState(records: Records(entries: [entry("1"), entry("2")]))

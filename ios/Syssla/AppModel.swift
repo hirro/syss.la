@@ -1,8 +1,8 @@
-import Foundation
+import CoreData
 import Observation
 import SysslaCore
 
-/// Holds the app's data and saves every change to the device.
+/// Holds the app's data, saves every change and shows what iCloud brings in.
 @MainActor @Observable
 final class AppModel {
     private(set) var state = AppState()
@@ -19,6 +19,9 @@ final class AppModel {
     init(store: Store?) {
         self.store = store
     }
+
+    /// Whether the data syncs through iCloud. A change is used the next time the app starts.
+    static let syncSetting = "syncsWithICloud"
 
     static func forLaunch() -> AppModel {
         #if DEBUG
@@ -37,7 +40,9 @@ final class AppModel {
         #endif
 
         do {
-            let store = try Store(url: .applicationSupportDirectory.appending(path: "syssla.store"))
+            let store = try Store(
+                url: .applicationSupportDirectory.appending(path: "syssla.store"),
+                syncsWithICloud: UserDefaults.standard.object(forKey: syncSetting) as? Bool ?? true)
             let model = AppModel(store: store)
             model.state = try store.load()
             return model
@@ -47,6 +52,16 @@ final class AppModel {
             model.notice =
                 "The data on this iPhone can't be read, so nothing will be saved. \(error.localizedDescription)"
             return model
+        }
+    }
+
+    /// Reloads the data whenever the database changes, which is also how changes from iCloud arrive.
+    func followChanges() async {
+        let changes = NotificationCenter.default.notifications(named: .NSPersistentStoreRemoteChange)
+        for await _ in changes.map({ _ in () }) {
+            // Changes that could not be saved must not be replaced.
+            guard let store, store.contains(state) else { continue }
+            if let new = try? store.load(), new != state { state = new }
         }
     }
 

@@ -3,63 +3,85 @@
 import Foundation
 import SwiftData
 
-/// Keeps the app's data in a database on the device.
+/// Keeps the app's data in a database on the device, and syncs it through the user's private iCloud.
 ///
-/// The models follow the rules for syncing through iCloud, so that it can be turned on without
-/// converting the database: every property has a default value and none is marked unique.
+/// iCloud needs every property of the models to have a default value, and none to be unique.
 @MainActor
 public final class Store {
-    private let context: ModelContext
-    /// The state as it is in the database.
+    private let container: ModelContainer
+    /// The state as it was last loaded or saved.
     private var saved = AppState()
 
-    /// Opens or creates the database. Without a URL it only exists in memory.
-    public init(url: URL?) throws {
+    /// Opens or creates the database. Without a URL it only exists in memory and is not synced.
+    ///
+    /// Syncing uses the iCloud container in the app's entitlements. Without one, or when the user
+    /// is not signed in to iCloud, the data just stays on the device.
+    public init(url: URL?, syncsWithICloud: Bool = false) throws {
         let configuration: ModelConfiguration
         if let url {
             try FileManager.default.createDirectory(
                 at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            configuration = ModelConfiguration(url: url, cloudKitDatabase: .none)
+            configuration = ModelConfiguration(
+                url: url, cloudKitDatabase: syncsWithICloud ? .automatic : .none)
         } else {
             configuration = ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         }
-        let container = try ModelContainer(
+        container = try ModelContainer(
             for: StoredCustomer.self, StoredProject.self, StoredEntry.self, StoredTimer.self,
             configurations: configuration)
-        context = ModelContext(container)
+    }
+
+    /// A new context every time, so that it sees what iCloud changed.
+    private func newContext() -> ModelContext {
+        let context = ModelContext(container)
         context.autosaveEnabled = false
+        return context
     }
 
     public func load() throws -> AppState {
+        let context = newContext()
         saved = AppState(
             records: Records(
-                customers: try context.fetch(FetchDescriptor<StoredCustomer>()).map(\.value),
-                projects: try context.fetch(FetchDescriptor<StoredProject>()).map(\.value),
-                entries: try context.fetch(FetchDescriptor<StoredEntry>()).map(\.value)),
-            activeTimer: try context.fetch(FetchDescriptor<StoredTimer>()).first?.value)
+                customers: try context.fetch(FetchDescriptor<StoredCustomer>()).map(\.value).sorted { $0.id < $1.id },
+                projects: try context.fetch(FetchDescriptor<StoredProject>()).map(\.value).sorted { $0.id < $1.id },
+                entries: try context.fetch(FetchDescriptor<StoredEntry>()).map(\.value).sorted { $0.id < $1.id }),
+            // Two devices can each have started one. The older one shows up when this one is stopped.
+            activeTimer: try context.fetch(FetchDescriptor<StoredTimer>()).map(\.value)
+                .max { $0.start < $1.start })
         return saved
     }
 
     /// Writes what differs from the last load or save, all of it or nothing.
     public func save(_ state: AppState) throws {
-        do {
-            try update(StoredCustomer.self, from: saved.records.customers, to: state.records.customers)
-            try update(StoredProject.self, from: saved.records.projects, to: state.records.projects)
-            try update(StoredEntry.self, from: saved.records.entries, to: state.records.entries)
-            if state.activeTimer != saved.activeTimer {
-                for timer in try context.fetch(FetchDescriptor<StoredTimer>()) { context.delete(timer) }
-                if let timer = state.activeTimer { context.insert(StoredTimer(timer)) }
+        let context = newContext()
+        try update(
+            StoredCustomer.self, in: context, from: saved.records.customers, to: state.records.customers)
+        try update(
+            StoredProject.self, in: context, from: saved.records.projects, to: state.records.projects)
+        try update(StoredEntry.self, in: context, from: saved.records.entries, to: state.records.entries)
+        if state.activeTimer != saved.activeTimer {
+            for timer in try context.fetch(FetchDescriptor<StoredTimer>())
+            where timer.value == saved.activeTimer {
+                context.delete(timer)
             }
-            try context.save()
-            saved = state
-        } catch {
-            context.rollback()
-            throw error
+            if let timer = state.activeTimer { context.insert(StoredTimer(timer)) }
         }
+        try context.save()
+        saved = state
+    }
+
+    /// Whether `state` has been saved.
+    public func contains(_ state: AppState) -> Bool { state == saved }
+
+    /// For tests.
+    func addTimerFromAnotherDevice(_ timer: ActiveTimer) throws {
+        let context = newContext()
+        context.insert(StoredTimer(timer))
+        try context.save()
     }
 
     private func update<Model: StoredRecord>(
-        _ type: Model.Type, from old: [Model.Value], to new: [Model.Value]
+        _ type: Model.Type, in context: ModelContext, from old: [Model.Value], to new: [Model.Value]
     ) throws {
         guard old != new else { return }
         let (oldByID, newByID) = (old.byID, new.byID)

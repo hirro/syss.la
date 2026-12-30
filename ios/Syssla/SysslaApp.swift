@@ -27,6 +27,7 @@ struct SysslaApp: App {
             RootView()
                 .environment(model)
                 .environment(amounts)
+                .task { await model.followChanges() }
                 .onChange(of: scenePhase) {
                     // Not when it becomes inactive, because asking for Face ID does that too.
                     if scenePhase == .background { amounts.lock() }

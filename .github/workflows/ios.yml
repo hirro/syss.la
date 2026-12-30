@@ -40,6 +40,11 @@ jobs:
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/Syssla.app
           mkdir screenshots
+          # A normal first launch, with an empty database on disk.
+          xcrun simctl launch "$device" com.arnellconsulting.syssla
+          sleep 8
+          xcrun simctl io "$device" screenshot screenshots/first-launch.png
+          xcrun simctl spawn "$device" launchctl list | grep com.arnellconsulting.syssla
           for tab in timer report customers settings; do
             xcrun simctl launch --terminate-running-process "$device" com.arnellconsulting.syssla \
               -demoData YES -selectedTab "$tab"

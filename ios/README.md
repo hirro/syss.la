@@ -2,7 +2,7 @@
 
 Tracks billable hours per customer and project: a start/stop timer, entries you
 can edit, and a monthly report. The data is stored on the iPhone, in a SwiftData
-database. Rates and amounts are hidden until you unlock them with Face ID, Touch ID
+database, and syncs through your private iCloud. Rates and amounts are hidden until you unlock them with Face ID, Touch ID
 or your passcode.
 
 - `Syssla/`: the SwiftUI app
@@ -14,6 +14,8 @@ You need Xcode 26 or later. The app runs on iOS 18 and later.
 
 1. Open `Syssla.xcodeproj`.
 2. To run on your own iPhone, choose your team under **Signing & Capabilities**.
+   iCloud needs a paid Apple Developer membership. Xcode creates the container
+   `iCloud.com.arnellconsulting.syssla` for you.
 3. Press **Run**.
 
 To try the app with sample data, add the launch argument `-demoData YES`. Nothing
@@ -27,6 +29,13 @@ swift test
 ```
 
 The tests also run on Linux, except those of the database.
+
+## Before a release
+
+The iCloud database starts in Apple's development environment. Before the first
+TestFlight or App Store version, open the container in the
+[CloudKit Console](https://icloud.developer.apple.com) and choose **Deploy Schema
+Changes**. Otherwise released apps can't sync. Do the same after changing a model.
 
 ## Billable time
 
