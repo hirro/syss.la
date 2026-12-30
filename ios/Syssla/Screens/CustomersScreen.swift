@@ -3,6 +3,7 @@ import SysslaCore
 
 struct CustomersScreen: View {
     @Environment(AppModel.self) private var model
+    @Environment(AmountLock.self) private var amounts
     @State private var edited: Customer?
 
     var body: some View {
@@ -20,8 +21,9 @@ struct CustomersScreen: View {
                 }
             }
             .navigationTitle("Customers")
-            .refreshable { await model.sync() }
+            .onDisappear { amounts.lock() }
             .toolbar {
+                AmountLockButton()
                 Button("Add customer", systemImage: "plus") { edited = Customer(name: "") }
             }
             .sheet(item: $edited) { CustomerEditor(customer: $0) }
@@ -34,7 +36,7 @@ struct CustomersScreen: View {
                 Text(customer.name)
                 Spacer()
                 if let rate = customer.rate {
-                    Text("\(rate.formatted(.currency(code: customer.currencyCode)))/h")
+                    AmountText(amount: rate, currency: customer.currencyCode, suffix: "/h")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -50,7 +52,9 @@ private struct CustomerEditor: View {
     @State private var changedProjects: [Project] = []
     @State private var newProject = ""
     @Environment(AppModel.self) private var model
+    @Environment(AmountLock.self) private var amounts
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     private var projects: [Project] {
         var projects = model.state.records.projects.filter { $0.customerId == customer.id }
@@ -64,8 +68,12 @@ private struct CustomerEditor: View {
                 Section {
                     TextField("Name", text: $customer.name)
                     LabeledContent("Hourly rate") {
-                        TextField("None", value: $customer.rate, format: .number)
-                            .keyboardType(.decimalPad)
+                        if amounts.isUnlocked, scenePhase == .active {
+                            TextField("None", value: $customer.rate, format: .number)
+                                .keyboardType(.decimalPad)
+                        } else {
+                            Button("Show rate") { Task { await amounts.unlock() } }
+                        }
                     }
                     LabeledContent("Currency") {
                         TextField(Customer.defaultCurrency, text: text(\.currency))

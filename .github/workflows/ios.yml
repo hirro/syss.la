@@ -26,6 +26,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      # The database only exists on Apple's platforms, so the Linux job skips its tests.
+      - name: Database and core tests
+        run: swift test --package-path ios/SysslaCore
       - name: Build
         run: |
           xcodebuild build -project ios/Syssla.xcodeproj -scheme Syssla -configuration Debug \

@@ -6,7 +6,7 @@ import Foundation
 let sharedFolder = URL(filePath: #filePath)
     .deletingLastPathComponent().appending(path: "../../../../shared").standardized
 
-/// The example data files, by their path in the data repository.
+/// The example data files, by their path in the old app's repository.
 func exampleFiles() throws -> [String: Data] {
     var files: [String: Data] = [:]
     for folder in ["customers", "projects", "timeentries"] {
@@ -18,7 +18,7 @@ func exampleFiles() throws -> [String: Data] {
     return files
 }
 
-func date(_ text: String) -> Date { Timestamp.date(from: text)! }
+func date(_ text: String) -> Date { Date(timestamp: text)! }
 
 func entry(
     _ id: String, _ start: String = "2025-11-10T08:00:00Z", minutes: Double = 60, note: String? = nil

@@ -5,59 +5,45 @@ struct SettingsScreen: View {
     @Environment(AppModel.self) private var model
     @State private var repository = ""
     @State private var token = ""
-    @State private var isConnecting = false
+    @State private var isImporting = false
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
+                    LabeledContent("Entries", value: model.state.records.entries.count, format: .number)
+                } footer: {
+                    Text("Your data is stored on this iPhone and is part of its backups.")
+                }
+                Section {
                     TextField("owner/name", text: $repository)
                     SecureField("Access token", text: $token)
-                    Button("Connect", action: connect)
-                        .disabled(isConnecting || repository.isEmpty || token.isEmpty)
+                    Button("Import", action: importHours)
+                        .disabled(isImporting || repository.isEmpty || token.isEmpty)
                 } header: {
-                    Text("GitHub repository")
+                    Text("Import from the old app")
                 } footer: {
                     Text(
                         """
-                        Your hours are stored in a repository of your own. Make it private. \
+                        Copies your hours from the GitHub repository of the old app. Nothing changes there. \
                         Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) \
-                        for only that repository, with read and write access to Contents.
+                        for only that repository, with read access to Contents. The app doesn't keep it.
                         """)
                 }
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-
-                if let name = model.state.repository {
-                    Section("Sync") {
-                        LabeledContent("Repository", value: name)
-                        LabeledContent("Last sync") {
-                            if let date = model.state.lastSync {
-                                Text(date, format: .dateTime)
-                            } else {
-                                Text("Never")
-                            }
-                        }
-                        if model.state.hasUnsyncedChanges { Text("Some changes are only on this iPhone.") }
-                        if case .failed(let message) = model.syncStatus {
-                            Text(message).foregroundStyle(.red)
-                        }
-                        Button("Sync now") { model.syncSoon() }.disabled(model.syncStatus == .syncing)
-                    }
-                }
             }
             .navigationTitle("Settings")
-            .onAppear { repository = model.state.repository ?? "" }
         }
     }
 
-    private func connect() {
-        isConnecting = true
+    private func importHours() {
+        isImporting = true
         Task {
-            defer { isConnecting = false }
+            defer { isImporting = false }
             do {
-                model.notice = try await model.connect(
-                    repository: repository.trimmingCharacters(in: .whitespacesAndNewlines),
+                try await model.importHours(
+                    from: repository.trimmingCharacters(in: .whitespacesAndNewlines),
                     token: token.trimmingCharacters(in: .whitespacesAndNewlines))
                 token = ""
             } catch {

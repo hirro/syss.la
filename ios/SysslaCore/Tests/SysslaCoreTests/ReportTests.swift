@@ -26,7 +26,7 @@ import Testing
         let day = calendar.date(from: DateComponents(year: expected.year, month: expected.month, day: 15))!
 
         let report = Report(
-            records: try StorageLayout.read(exampleFiles()).records,
+            records: try HoursImport(files: exampleFiles()).records,
             period: calendar.dateInterval(of: .month, for: day)!)
 
         #expect(report.totalMinutes == expected.totalMinutes)

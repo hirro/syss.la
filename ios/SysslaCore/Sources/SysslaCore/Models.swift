@@ -1,7 +1,7 @@
 import Foundation
 
-/// Something stored in the data repository. See shared/README.md for the format.
-public protocol Record: Codable, Equatable, Identifiable, Sendable where ID == String {}
+/// Something with a stable id. Decoded from the old app's files in the format of shared/README.md.
+public protocol Record: Decodable, Equatable, Identifiable, Sendable where ID == String {}
 
 public struct Customer: Record {
     public var id: String
@@ -108,7 +108,7 @@ public struct TimeEntry: Record {
 }
 
 /// The timer that is running on this device. It becomes a time entry when stopped.
-public struct ActiveTimer: Codable, Equatable, Sendable {
+public struct ActiveTimer: Equatable, Sendable {
     public var customerId: String
     public var projectId: String?
     public var start: Date
@@ -127,8 +127,8 @@ public struct ActiveTimer: Codable, Equatable, Sendable {
     }
 }
 
-/// Everything that is synced.
-public struct Records: Codable, Equatable, Sendable {
+/// The customers, projects and hours.
+public struct Records: Equatable, Sendable {
     public var customers: [Customer]
     public var projects: [Project]
     public var entries: [TimeEntry]
@@ -137,6 +137,16 @@ public struct Records: Codable, Equatable, Sendable {
         self.customers = customers
         self.projects = projects
         self.entries = entries
+    }
+
+    /// Adds the records that are not here yet. A record that is already here is left as it is, so
+    /// importing twice never undoes an edit. Returns the number of entries that were added.
+    public mutating func addMissing(from other: Records) -> Int {
+        customers.addMissing(from: other.customers)
+        projects.addMissing(from: other.projects)
+        let before = entries.count
+        entries.addMissing(from: other.entries)
+        return entries.count - before
     }
 }
 
@@ -148,6 +158,11 @@ extension Array where Element: Record {
         } else {
             append(record)
         }
+    }
+
+    fileprivate mutating func addMissing(from other: [Element]) {
+        let known = byID
+        append(contentsOf: other.filter { known[$0.id] == nil })
     }
 
     var byID: [String: Element] {

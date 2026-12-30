@@ -49,7 +49,6 @@ struct TimerScreen: View {
                 }
             }
             .navigationTitle("Timer")
-            .refreshable { await model.sync() }
             .toolbar {
                 Button("Add entry", systemImage: "plus") {
                     editor = .new(customerId: model.state.activeCustomers.first?.id)
@@ -104,7 +103,8 @@ private struct EntryRow: View {
             Spacer()
             VStack(alignment: .trailing) {
                 Text(entry.billableMinutes.asHours)
-                if let end = entry.end {
+                // A range can't run backwards, and imported entries are not checked.
+                if let end = entry.end, end >= entry.start {
                     Text(entry.start..<end, format: .interval.hour().minute())
                         .font(.caption).foregroundStyle(.secondary)
                 }

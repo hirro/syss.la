@@ -1,16 +1,13 @@
 import Foundation
 
 /// Everything the app keeps on the device.
-public struct AppState: Codable, Equatable, Sendable {
+public struct AppState: Equatable, Sendable {
     public var records = Records()
     public var activeTimer: ActiveTimer?
-    /// The data repository as "owner/name", or nil when not connected.
-    public var repository: String?
-    public var lastSync: Date?
-    var memory = SyncMemory()
 
-    public init(records: Records = Records()) {
+    public init(records: Records = Records(), activeTimer: ActiveTimer? = nil) {
         self.records = records
+        self.activeTimer = activeTimer
     }
 
     public var activeCustomers: [Customer] {
@@ -38,30 +35,4 @@ public struct AppState: Codable, Equatable, Sendable {
         records.entries.append(timer.stopped(at: now))
         activeTimer = nil
     }
-
-    // MARK: Sync
-
-    /// Connects a repository. What the device remembers about another one no longer applies.
-    public mutating func connect(to repository: String) {
-        guard repository != self.repository else { return }
-        self.repository = repository
-        memory = SyncMemory()
-        lastSync = nil
-    }
-
-    public func sync(with repository: GitHubRepository) async throws -> SyncResult {
-        try await SyncEngine(repository: repository).sync(records, memory: memory)
-    }
-
-    /// Takes in the result of a sync that started from `synced`, keeping changes that were made
-    /// while it ran.
-    public mutating func apply(_ result: SyncResult, startedFrom synced: AppState, at now: Date) {
-        guard repository == synced.repository else { return }
-        records = Records.merged(base: synced.records, local: records, remote: result.records)
-        memory = result.memory
-        lastSync = now
-    }
-
-    /// Whether the device has changes that are not on GitHub yet.
-    public var hasUnsyncedChanges: Bool { records != memory.base }
 }

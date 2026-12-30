@@ -3,6 +3,7 @@ import SysslaCore
 
 struct ReportScreen: View {
     @Environment(AppModel.self) private var model
+    @Environment(AmountLock.self) private var amounts
     @State private var month = Date.now
 
     var body: some View {
@@ -24,7 +25,7 @@ struct ReportScreen: View {
                     LabeledContent("Hours", value: report.totalMinutes.asHours)
                     ForEach(report.totals) { total in
                         LabeledContent("Amount excl. VAT") {
-                            Text(total.amount, format: .currency(code: total.currency))
+                            AmountText(amount: total.amount, currency: total.currency)
                         }
                     }
                 }
@@ -40,7 +41,7 @@ struct ReportScreen: View {
                             VStack(alignment: .trailing) {
                                 Text(customer.minutes.asHours)
                                 if let amount = customer.amount {
-                                    Text(amount, format: .currency(code: customer.currency))
+                                    AmountText(amount: amount, currency: customer.currency)
                                 }
                             }
                         }
@@ -50,7 +51,8 @@ struct ReportScreen: View {
             }
             .monospacedDigit()
             .navigationTitle("Report")
-            .refreshable { await model.sync() }
+            .toolbar { AmountLockButton() }
+            .onDisappear { amounts.lock() }
         }
     }
 
