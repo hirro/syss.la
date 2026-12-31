@@ -120,15 +120,16 @@ see "Amounts are hidden"
 
 step "Add a fingerprint to the phone"
 adb shell locksettings set-pin 1234
+forward="(More|MORE|I agree|I AGREE|Agree|AGREE|Next|NEXT|Start|START)"
 adb shell am start -a android.settings.FINGERPRINT_ENROLL >/dev/null
 for _ in $(seq 40); do
   read_screen
   found=$(words)
-  echo "$found" | tr '\n' ' ' && echo
+  echo "$found" | cut -c1-60 | tr '\n' ' ' && echo
   if echo "$found" | grep -qiE '"Fingerprint added"|"Done"'; then
     break
-  elif echo "$found" | grep -qE '"(More|I agree|Agree|Next|Start)"'; then
-    tap "(More|I agree|Agree|Next|Start)"
+  elif echo "$found" | grep -qE "\"$forward\""; then
+    tap "$forward"
   elif echo "$found" | grep -qiE 'PIN'; then
     adb shell input text 1234
     adb shell input keyevent KEYCODE_ENTER
