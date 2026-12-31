@@ -135,6 +135,16 @@ final class UsingTheApp: XCTestCase {
             expect(entry)
             XCTAssertNotNil(entry.label.range(of: "1:0[01]", options: .regularExpression), entry.label)
         }
+        step("Export the hours as a file") {
+            tap(app.buttons["Settings"])
+            tap(app.buttons["Export all hours"])
+            // The share sheet only shows a name for a file.
+            let name = NSPredicate(format: "label CONTAINS 'syss.la hours'")
+            expect(app.descendants(matching: .any).matching(name).firstMatch)
+            sleep(2)
+            shoot("12-export")
+            relaunch()
+        }
         step("Add time by hand") {
             tap(app.buttons["Add time by hand"])
             tap(app.buttons["Save"])
