@@ -50,6 +50,7 @@ struct TimerScreen: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.bottom, 8)
+                .fadesContentBehind()
             }
             .sheet(item: $edited) { EntryEditor(entry: $0) }
         }

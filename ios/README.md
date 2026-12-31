@@ -1,9 +1,9 @@
 # syss.la for iPhone
 
-Tracks billable hours per customer and project: a start/stop timer, entries you
-can edit, and a monthly report. The data is stored on the iPhone, in a SwiftData
-database, and syncs through your private iCloud. Rates and amounts are hidden until you unlock them with Face ID, Touch ID
-or your passcode.
+Tracks billable hours per customer and project: a start/stop timer that also shows on
+the lock screen, a calendar, and what to invoice each month. The data is stored on the
+iPhone and syncs through your private iCloud. Rates and amounts are hidden until you
+unlock them with Face ID, Touch ID or your passcode.
 
 - `Syssla/`: the SwiftUI app
 - `SysslaWidgets/`: the running timer on the lock screen and in the Dynamic Island
@@ -15,7 +15,8 @@ or your passcode.
 You need Xcode 26 or later. The app runs on iOS 18 and later.
 
 1. Open `Syssla.xcodeproj`.
-2. To run on your own iPhone, choose your team under **Signing & Capabilities**.
+2. To run on your own iPhone, choose your team under **Signing & Capabilities**,
+   for both the `Syssla` and the `SysslaWidgets` target.
    iCloud needs a paid Apple Developer membership. Xcode creates the container
    `iCloud.com.arnellconsulting.syssla` for you.
 3. Press **Run**.

@@ -26,6 +26,20 @@ extension View {
     func runningTimerBar() -> some View {
         safeAreaInset(edge: .bottom) { RunningTimerBar() }
     }
+
+    /// Fades out the list behind a panel at the bottom, down to the edge of the screen.
+    func fadesContentBehind() -> some View {
+        background {
+            LinearGradient(
+                stops: [.init(color: Theme.background.opacity(0), location: 0),
+                    .init(color: Theme.background, location: 0.4)],
+                startPoint: .top, endPoint: .bottom
+            )
+            .padding(.top, -24)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+        }
+    }
 }
 
 private struct MainToolbar: ViewModifier {
@@ -75,6 +89,7 @@ private struct RunningTimerBar: View {
             .buttonStyle(.plain)
             .padding(.horizontal, 12)
             .padding(.bottom, 8)
+            .fadesContentBehind()
             .accessibilityHint("Opens the timer")
         }
     }
