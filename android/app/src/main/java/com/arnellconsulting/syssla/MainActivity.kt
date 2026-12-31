@@ -48,8 +48,19 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    // Stopping can come seconds after leaving, so the amounts are hidden already on pause.
+    override fun onPause() {
+        super.onPause()
+        hideAmountsUnlessTurned()
+    }
+
+    // The unlock can succeed while the activity is paused behind the screen lock.
     override fun onStop() {
         super.onStop()
+        hideAmountsUnlessTurned()
+    }
+
+    private fun hideAmountsUnlessTurned() {
         // Turning the phone also stops the activity, but nobody left the app then.
         if (!isChangingConfigurations) model.hideAmounts()
     }
