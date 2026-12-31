@@ -45,7 +45,10 @@ android {
     testOptions {
         unitTests.isIncludeAndroidResources = true
         // Saves pictures of the screens in app/build/outputs/roborazzi.
-        unitTests.all { it.systemProperty("roborazzi.test.record", "true") }
+        unitTests.all {
+            it.systemProperty("roborazzi.test.record", "true")
+            it.outputs.dir(layout.buildDirectory.dir("outputs/roborazzi"))
+        }
     }
     lint {
         warningsAsErrors = true
