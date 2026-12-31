@@ -1,0 +1,90 @@
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Core tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/repo" -w /repo/ios/SysslaCore swift:6.2-noble swift test
+
+  app:
+    name: Build and launch the app
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      # The database only exists on Apple's platforms, so the Linux job skips its tests.
+      - name: Database and core tests
+        run: swift test --package-path ios/SysslaCore
+      - name: Build
+        run: |
+          xcodebuild build-for-testing -project ios/Syssla.xcodeproj -scheme Syssla \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- -quiet
+      - name: Launch with sample data and take screenshots
+        run: |
+          device=$(xcrun simctl list devices available --json | jq -r \
+            '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          echo "device=$device" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/Syssla.app
+          mkdir screenshots
+          # A normal first launch, with an empty database on disk.
+          xcrun simctl launch "$device" com.arnellconsulting.syssla
+          sleep 8
+          xcrun simctl io "$device" screenshot screenshots/first-launch.png
+          xcrun simctl spawn "$device" launchctl list | grep com.arnellconsulting.syssla
+          for screen in timer:timer timer:idle timer:entry timer:choose calendar:calendar \
+            billing:billing billing:amounts timer:settings timer:customer; do
+            tab=${screen%:*} name=${screen#*:}
+            xcrun simctl launch --terminate-running-process "$device" com.arnellconsulting.syssla \
+              -demoData YES -selectedTab "$tab" -demoScreen "$name" -AppleLocale en_SE
+            sleep 6
+            xcrun simctl io "$device" screenshot "screenshots/$name.png"
+            # The app must still be running, so a crash after launch fails the job.
+            xcrun simctl spawn "$device" launchctl list | grep com.arnellconsulting.syssla
+          done
+      - name: Use the app in the simulator
+        env:
+          TEST_RUNNER_SCREENSHOTS: ${{ github.workspace }}/screenshots
+        run: |
+          # Start as a new user, with a face enrolled for Face ID.
+          xcrun simctl uninstall "$device" com.arnellconsulting.syssla
+          xcrun simctl spawn "$device" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+          xcrun simctl spawn "$device" notifyutil -p com.apple.BiometricKit.enrollmentChanged
+          set -o pipefail
+          xcodebuild test-without-building -project ios/Syssla.xcodeproj -scheme Syssla \
+            -destination "id=$device" -derivedDataPath build -resultBundlePath tests.xcresult \
+            | grep -vE '^    t = .*(Checking|Waiting|Find|Wait for|Synthesize|Requesting|Snapshot)'
+      - name: What the simulator logged
+        if: failure()
+        run: |
+          xcrun simctl spawn "$device" log show --last 4m --style compact --predicate \
+            'process == "Syssla" OR process == "SysslaWidgets" OR eventMessage CONTAINS "arnellconsulting"' \
+            | grep -iE 'activit|lock screen|error|denied' | tail -150
+      # Small copies, so that the screens can be checked where artifacts can't be downloaded.
+      - name: Screenshots as text
+        if: always()
+        run: |
+          for file in screenshots/*.png; do
+            sips -Z 844 -s format jpeg -s formatOptions 50 "$file" --out small.jpg > /dev/null
+            echo "SCREENSHOT $(basename "$file" .png) $(base64 -i small.jpg | tr -d '\n')"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots

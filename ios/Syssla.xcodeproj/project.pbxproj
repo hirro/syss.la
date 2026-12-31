@@ -1,0 +1,449 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		5A5500000000000000000011 /* SysslaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 5A5500000000000000000010 /* SysslaCore */; };
+		5A5500000000000000000101 /* SysslaWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 5A5500000000000000000102 /* SysslaWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5A5500000000000000000102 /* SysslaWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SysslaWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A5500000000000000000103 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		5A5500000000000000000104 /* SysslaWidgets */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SysslaWidgets; sourceTree = "<group>"; };
+		5A5500000000000000000105 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5A5500000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A5500000000000000000107;
+			remoteInfo = SysslaWidgets;
+		};
+		5A5500000000000000000106 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A5500000000000000000107 /* SysslaWidgets */;
+			targetProxy = 5A5500000000000000000105 /* PBXContainerItemProxy */;
+		};
+		5A5500000000000000000108 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				5A5500000000000000000101 /* SysslaWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A5500000000000000000107 /* SysslaWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A5500000000000000000109;
+			buildPhases = (
+				5A550000000000000000010A /* Sources */,
+				5A550000000000000000010B /* Frameworks */,
+				5A550000000000000000010C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				5A5500000000000000000103 /* Shared */,
+				5A5500000000000000000104 /* SysslaWidgets */,
+			);
+			name = SysslaWidgets;
+			productName = SysslaWidgets;
+			productReference = 5A5500000000000000000102 /* SysslaWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		5A550000000000000000010A = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A550000000000000000010B = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A550000000000000000010C = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A550000000000000000010D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SysslaWidgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = syss.la;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arnellconsulting.syssla.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		5A550000000000000000010E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SysslaWidgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = syss.la;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arnellconsulting.syssla.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		5A5500000000000000000109 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A550000000000000000010D /* Debug */,
+				5A550000000000000000010E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A5500000000000000000120 /* SysslaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SysslaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A5500000000000000000121 /* SysslaUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SysslaUITests; sourceTree = "<group>"; };
+		5A5500000000000000000122 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5A5500000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A55000000000000000000FF;
+			remoteInfo = Syssla;
+		};
+		5A5500000000000000000123 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A55000000000000000000FF /* Syssla */;
+			targetProxy = 5A5500000000000000000122 /* PBXContainerItemProxy */;
+		};
+		5A5500000000000000000124 /* SysslaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A5500000000000000000125;
+			buildPhases = (
+				5A5500000000000000000126 /* Sources */,
+				5A5500000000000000000127 /* Frameworks */,
+				5A5500000000000000000128 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5A5500000000000000000123 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5A5500000000000000000121 /* SysslaUITests */,
+			);
+			name = SysslaUITests;
+			productName = SysslaUITests;
+			productReference = 5A5500000000000000000120 /* SysslaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		5A5500000000000000000126 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A5500000000000000000127 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A5500000000000000000128 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A5500000000000000000129 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arnellconsulting.syssla.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Syssla;
+			};
+			name = Debug;
+		};
+		5A550000000000000000012A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arnellconsulting.syssla.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Syssla;
+			};
+			name = Release;
+		};
+		5A5500000000000000000125 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A5500000000000000000129 /* Debug */,
+				5A550000000000000000012A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A5500000000000000000002 /* Syssla.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Syssla.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A5500000000000000000005 /* Syssla */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Syssla; sourceTree = "<group>"; };
+		5A5500000000000000000003 = {
+			isa = PBXGroup;
+			children = (
+				5A5500000000000000000005 /* Syssla */,
+				5A5500000000000000000103 /* Shared */,
+				5A5500000000000000000104 /* SysslaWidgets */,
+				5A5500000000000000000121 /* SysslaUITests */,
+				5A5500000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5A5500000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5A5500000000000000000002 /* Syssla.app */,
+				5A5500000000000000000102 /* SysslaWidgets.appex */,
+				5A5500000000000000000120 /* SysslaUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5A55000000000000000000FF /* Syssla */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A550000000000000000000A;
+			buildPhases = (
+				5A5500000000000000000006 /* Sources */,
+				5A5500000000000000000007 /* Frameworks */,
+				5A5500000000000000000008 /* Resources */,
+				5A5500000000000000000108 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5A5500000000000000000106 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5A5500000000000000000005 /* Syssla */,
+				5A5500000000000000000103 /* Shared */,
+			);
+			name = Syssla;
+			packageProductDependencies = (
+				5A5500000000000000000010 /* SysslaCore */,
+			);
+			productName = Syssla;
+			productReference = 5A5500000000000000000002 /* Syssla.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5A5500000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+			};
+			buildConfigurationList = 5A5500000000000000000009;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 5A5500000000000000000003;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5A550000000000000000000F /* XCLocalSwiftPackageReference "SysslaCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5A5500000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5A55000000000000000000FF /* Syssla */,
+				5A5500000000000000000107 /* SysslaWidgets */,
+				5A5500000000000000000124 /* SysslaUITests */,
+			);
+		};
+		5A5500000000000000000006 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A5500000000000000000007 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A5500000000000000000011 /* SysslaCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A5500000000000000000008 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A550000000000000000000B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		5A550000000000000000000C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		5A550000000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Syssla.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = syss.la;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Shows your rates and amounts only to you.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arnellconsulting.syssla;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		5A550000000000000000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Syssla.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = syss.la;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.business";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Shows your rates and amounts only to you.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arnellconsulting.syssla;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		5A5500000000000000000009 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A550000000000000000000B /* Debug */,
+				5A550000000000000000000C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A550000000000000000000A = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A550000000000000000000D /* Debug */,
+				5A550000000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5A550000000000000000000F /* XCLocalSwiftPackageReference "SysslaCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = SysslaCore;
+		};
+		5A5500000000000000000010 /* SysslaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SysslaCore;
+		};
+	};
+	rootObject = 5A5500000000000000000001 /* Project object */;
+}

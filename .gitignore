@@ -38,8 +38,10 @@ yarn-error.*
 
 app-example
 
-# generated native folder
-/ios
+# Xcode and Swift packages
+xcuserdata/
+DerivedData/
+.build/
 
 # Android build
 android/.gradle/
