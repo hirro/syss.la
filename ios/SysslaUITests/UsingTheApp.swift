@@ -191,7 +191,7 @@ final class UsingTheApp: XCTestCase {
         shoot("11-lock-screen")
         XCTAssertTrue(isShown, springboard.debugDescription)
         stop.tap()
-        XCTAssertTrue(stop.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(stop.waitForNonExistence(timeout: 60))
         app.activate()
         expect(entry)
         XCTAssertFalse(app.buttons["Stop timer"].exists)
@@ -236,8 +236,10 @@ final class UsingTheApp: XCTestCase {
         print("STEP PASSED: \(name)")
     }
 
+    /// Waits long, because the simulator in CI can need 20 seconds to open a share sheet or to run
+    /// the button on the lock screen.
     private func expect(_ element: XCUIElement, line: UInt = #line) {
-        if !element.waitForExistence(timeout: 10) {
+        if !element.waitForExistence(timeout: 60) {
             shoot("failure-line-\(line)")
             XCTFail("Missing: \(element)\n\(app.debugDescription)", line: line)
         }
