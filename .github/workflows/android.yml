@@ -45,6 +45,9 @@ jobs:
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" sign --ks /tmp/test.keystore \
             --ks-pass pass:android --out /tmp/app.apk app/build/outputs/apk/release/app-release-unsigned.apk
           ./smoke-test.sh /tmp/app.apk
+      - name: Pictures as text
+        if: always()
+        run: for f in app/build/outputs/smoke-test/*.png; do echo "PICTURE $f"; base64 -w 2000 "$f"; echo "END"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
