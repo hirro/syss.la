@@ -177,11 +177,17 @@ final class UsingTheApp: XCTestCase {
         tap(button(beginning: "Webb"))
         expect(app.buttons["Stop timer"])
         sleep(2)
-        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
-        sleep(3)
-        XCUIDevice.shared.press(.home)  // Turns the screen on.
         let stop = springboard.buttons["Stop timer"].firstMatch
-        let isShown = stop.waitForExistence(timeout: 20)
+        var isShown = false
+        // A slow simulator needs over ten seconds to draw the timer the first time, and leaves it
+        // out when the screen is locked before that.
+        for _ in 0..<3 where !isShown {
+            sleep(15)
+            XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+            sleep(3)
+            XCUIDevice.shared.press(.home)  // Turns the screen on.
+            isShown = stop.waitForExistence(timeout: 10)
+        }
         shoot("11-lock-screen")
         XCTAssertTrue(isShown, springboard.debugDescription)
         stop.tap()
