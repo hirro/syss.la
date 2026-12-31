@@ -16,15 +16,16 @@ read_screen() {
 
 # Presses the thing with this text or description.
 tap() {
-  local label=$1 bounds
+  local label=$1 attribute=${2:-(text|content-desc)} bounds
   for _ in $(seq 20); do
     read_screen
-    bounds=$(echo "$screen" | grep -oE "(text|content-desc)=\"$label\"[^>]*bounds=\"[^\"]*\"" |
+    bounds=$(echo "$screen" | grep -oE "$attribute=\"$label\"[^>]*bounds=\"[^\"]*\"" |
       head -1 | grep -oE 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ') || true
     if [ -n "$bounds" ]; then
       # shellcheck disable=SC2086
       set -- $bounds
-      adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+      y=$((($2 + $4) / 2))
+      adb shell input tap $((($1 + $3) / 2)) "$y"
       return
     fi
     sleep 1
@@ -38,37 +39,48 @@ tap() {
 # Back would leave the screen if the keyboard isn't open.
 close_keyboard() {
   sleep 1
-  if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent KEYCODE_BACK; fi
+  if adb shell dumpsys input_method | grep 'mInputShown=true' >/dev/null; then adb shell input keyevent KEYCODE_BACK; fi
+}
+# Only the field has a description, the label beside it has the same words as text.
+fill() {
+  tap "$1" content-desc
+  adb shell input text "$2"
+  close_keyboard
 }
 picture() { adb exec-out screencap -p >"$out/$1.png"; }
 launch() { adb shell am start -W -n "$app/.MainActivity"; }
 
 adb install -r "$1"
+width=$(adb shell wm size | grep -oE '[0-9]+x' | tail -1 | tr -d x)
 launch
 picture first-launch
 tap "Add a customer"
-tap "Name"
-adb shell input text Northwind
-tap "Rate per hour"
-adb shell input text 1100
-close_keyboard
-tap "Project 1"
-adb shell input text Platform
-close_keyboard
+fill "Name" Northwind
+fill "Rate per hour" 1100
+fill "Project 1" Platform
 tap "Save"
 tap "Choose project"
+panel=$y
 tap "Platform"
 sleep 2
 picture running
 adb shell am force-stop "$app"
 launch
-tap "Stop timer"
+sleep 2
+picture still-running
+# The screen can't be read while the clock ticks. The stop button is to the right in the
+# panel that had "Choose project". If this misses, there is no entry to find below.
+adb shell input tap $((width - 180)) "$panel"
+sleep 1
 adb shell am force-stop "$app"
 launch
 picture restarted
-tap "Start Northwind, Platform again"
 tap "Billing"
 sleep 1
 picture billing
+tap "Timer"
+tap "Start Northwind, Platform again"
+sleep 2
+picture started-again
 adb shell pidof "$app"
 echo "The release build works."
