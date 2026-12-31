@@ -44,6 +44,7 @@ close_keyboard() {
 # Only the field has a description, the label beside it has the same words as text.
 fill() {
   tap "$1" content-desc
+  sleep 2 # typing before the field is ready loses the first letter
   adb shell input text "$2"
   close_keyboard
 }
