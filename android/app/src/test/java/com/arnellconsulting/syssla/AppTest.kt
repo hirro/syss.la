@@ -2,6 +2,7 @@ package com.arnellconsulting.syssla
 
 import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -15,6 +16,7 @@ import com.arnellconsulting.syssla.ui.SysslaUi
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.io.File
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
@@ -120,6 +122,21 @@ class AppTest {
         tap("Calendar")
         compose.waitForIdle()
         picture("calendar")
+    }
+
+    @Test
+    fun `the calendar stays on the chosen day after adding time`() {
+        val model = open(sample(running = false))
+        tap("Calendar")
+        compose.onNodeWithContentDescription("Monday 28 December", substring = true).performClick()
+        compose.onNodeWithContentDescription("Add time by hand").performClick()
+        tap("Save")
+        assertEquals(LocalDate.of(2026, 12, 28), model.state?.entries?.last()?.day(zone))
+        compose.onNodeWithContentDescription("Monday 28 December", substring = true).assertIsSelected()
+        // Coming back from another tab starts from today.
+        tap("Timer")
+        tap("Calendar")
+        compose.onNodeWithContentDescription("Wednesday 30 December", substring = true).assertIsSelected()
     }
 
     @Test
