@@ -69,33 +69,38 @@ final class UsingTheApp: XCTestCase {
 
         step("The wrong face shows nothing") {
             tap(app.buttons["Show rates and amounts"])
-            let allow = springboard.alerts.buttons.matching(
+            // The system asks if the app may use Face ID, and then for the face.
+            let allow = springboard.buttons.matching(
                 NSPredicate(format: "label IN {'OK', 'Allow'}")).firstMatch
-            if allow.waitForExistence(timeout: 5) { allow.tap() }
-            sleep(2)
+            let question = system(containing: "Face ID")
+            XCTAssertTrue(waitUntil(seconds: 60) {
+                if allow.exists { allow.tap() }
+                return question.exists
+            }, springboard.debugDescription)
+            shoot("5-face-id")
             face(matches: false)
-            sleep(2)
-            shoot("5-wrong-face")
+            sleep(4)
+            shoot("6-wrong-face")
             XCTAssertFalse(text(matching: amount).exists)
         }
         step("The right face shows the amounts") {
             let again = springboard.buttons.matching(
                 NSPredicate(format: "label BEGINSWITH 'Try'")).firstMatch
-            if again.exists { again.tap() }
-            for _ in 0..<4 where !text(matching: amount).exists {
-                sleep(1)
-                face(matches: true)
+            let shown = waitUntil(seconds: 60) {
+                if again.exists { again.tap() }
                 sleep(2)
+                self.face(matches: true)
+                return self.text(matching: self.amount).waitForExistence(timeout: 3)
             }
-            expect(text(matching: amount))
-            shoot("6-amounts")
+            shoot("7-amounts")
+            XCTAssertTrue(shown, springboard.debugDescription)
         }
         step("The app switcher does not show them") {
             let bottom = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.999))
             let middle = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
             bottom.press(forDuration: 0.1, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 1.5)
             sleep(1)
-            shoot("7-app-switcher")
+            shoot("8-app-switcher")
         }
         step("They are hidden when the app comes back") {
             XCUIDevice.shared.press(.home)
@@ -112,15 +117,18 @@ final class UsingTheApp: XCTestCase {
         step("The entry is in the calendar") {
             tap(app.tabBars.buttons["Calendar"])
             expect(entry)
-            shoot("8-calendar")
+            shoot("9-calendar")
         }
         step("Show hours as 1:00, and hide the rate of the customer") {
             tap(app.buttons["Settings"])
             tap(app.buttons["7:30"])
             tap(button(beginning: "Testkund AB"))
-            expect(app.buttons["Show rates and amounts"])
+            // In a row of the list, the label of the row comes first.
+            expect(
+                app.buttons.matching(NSPredicate(format: "label CONTAINS 'Show rates and amounts'"))
+                    .firstMatch)
             XCTAssertFalse(app.textFields["Rate per hour"].exists)
-            shoot("9-customer")
+            shoot("10-customer")
             tap(app.navigationBars.buttons.firstMatch)
             tap(app.buttons["Close"])
             tap(app.tabBars.buttons["Timer"])
@@ -151,7 +159,8 @@ final class UsingTheApp: XCTestCase {
     func test4StopFromTheLockScreen() {
         continueAfterFailure = false
         launch()
-        tap(app.buttons["Start timer"])
+        let other = app.buttons["Start another project"]
+        tap(other.exists ? other : app.buttons["Start timer"])
         tap(button(beginning: "Webb"))
         expect(app.buttons["Stop timer"])
         sleep(2)
@@ -163,7 +172,7 @@ final class UsingTheApp: XCTestCase {
             forDuration: 0.1,
             thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
         sleep(2)
-        shoot("10-lock-screen")
+        shoot("11-lock-screen")
         let stop = springboard.buttons["Stop timer"].firstMatch
         tap(stop)
         XCTAssertTrue(stop.waitForNonExistence(timeout: 10))
@@ -187,10 +196,18 @@ final class UsingTheApp: XCTestCase {
         app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", ".*\(pattern).*")).firstMatch
     }
 
+    /// Something that the system shows on top of the app.
+    private func system(containing part: String) -> XCUIElement {
+        springboard.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+    }
+
     private func launch() {
         // A Swedish region, because decimals are written differently there.
         app.launchArguments = ["-AppleLocale", "en_SE", "-AppleLanguages", "(en)"]
         app.launch()
+        // The app opens on the tab that was used last.
+        tap(app.tabBars.buttons["Timer"])
     }
 
     private func relaunch() {
@@ -220,8 +237,9 @@ final class UsingTheApp: XCTestCase {
         field.typeText(text)
     }
 
-    private func waitUntil(_ condition: () -> Bool) -> Bool {
-        for _ in 0..<20 {
+    private func waitUntil(seconds: Double = 10, _ condition: () -> Bool) -> Bool {
+        let end = Date.now.addingTimeInterval(seconds)
+        while Date.now < end {
             if condition() { return true }
             usleep(500_000)
         }
