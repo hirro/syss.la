@@ -135,6 +135,16 @@ final class UsingTheApp: XCTestCase {
             expect(entry)
             XCTAssertNotNil(entry.label.range(of: "1:0[01]", options: .regularExpression), entry.label)
         }
+        step("Export the hours as a file") {
+            tap(app.buttons["Settings"])
+            tap(app.buttons["Export all hours"])
+            // The share sheet only shows a name for a file.
+            let name = NSPredicate(format: "label CONTAINS 'syss.la hours'")
+            expect(app.descendants(matching: .any).matching(name).firstMatch)
+            sleep(2)
+            shoot("12-export")
+            relaunch()
+        }
         step("Add time by hand") {
             tap(app.buttons["Add time by hand"])
             tap(app.buttons["Save"])
@@ -167,11 +177,17 @@ final class UsingTheApp: XCTestCase {
         tap(button(beginning: "Webb"))
         expect(app.buttons["Stop timer"])
         sleep(2)
-        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
-        sleep(3)
-        XCUIDevice.shared.press(.home)  // Turns the screen on.
         let stop = springboard.buttons["Stop timer"].firstMatch
-        let isShown = stop.waitForExistence(timeout: 20)
+        var isShown = false
+        // A slow simulator needs over ten seconds to draw the timer the first time, and leaves it
+        // out when the screen is locked before that.
+        for _ in 0..<3 where !isShown {
+            sleep(15)
+            XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+            sleep(3)
+            XCUIDevice.shared.press(.home)  // Turns the screen on.
+            isShown = stop.waitForExistence(timeout: 10)
+        }
         shoot("11-lock-screen")
         XCTAssertTrue(isShown, springboard.debugDescription)
         stop.tap()

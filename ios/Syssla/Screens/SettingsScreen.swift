@@ -1,6 +1,6 @@
-import CoreTransferable
 import SwiftUI
 import SysslaCore
+import UIKit
 
 struct SettingsScreen: View {
     @Environment(AppModel.self) private var model
@@ -8,6 +8,8 @@ struct SettingsScreen: View {
     @AppStorage(HoursText.setting) private var hoursAsTime = false
     @AppStorage(AppModel.syncSetting) private var syncs = true
     @AppStorage(AppModel.lastBackupSetting) private var lastBackup = 0.0
+    @State private var exported: HoursFile?
+    @State private var exportProblem: String?
 
     var body: some View {
         let customers = model.state.records.customers
@@ -54,11 +56,16 @@ struct SettingsScreen: View {
                         }
                         .frame(minHeight: 44)
                     }
-                    ShareLink(item: HoursFile(state: model.state), preview: SharePreview("Hours")) {
+                    Button(action: export) {
                         Text("Export all hours").fontWeight(.semibold).foregroundStyle(Theme.accent)
                             .frame(minHeight: 44)
                     }
                     .disabled(model.state.records.entries.isEmpty)
+                    .sheet(item: $exported) { file in
+                        ShareSheet(file: file.url)
+                            .presentationDetents([.medium, .large])
+                            .ignoresSafeArea()
+                    }
                 } header: {
                     header("Your data")
                 } footer: {
@@ -82,6 +89,21 @@ struct SettingsScreen: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
             }
+            .alert(
+                "Your hours could not be exported",
+                isPresented: Binding { exportProblem != nil } set: { if !$0 { exportProblem = nil } }
+            ) {
+            } message: {
+                Text(exportProblem ?? "")
+            }
+        }
+    }
+
+    private func export() {
+        do {
+            exported = try HoursFile(state: model.state)
+        } catch {
+            exportProblem = error.localizedDescription
         }
     }
 
@@ -120,13 +142,23 @@ struct SettingsScreen: View {
 }
 
 /// All entries as a file for a spreadsheet, without rates or amounts.
-private struct HoursFile: Transferable {
-    let state: AppState
+private struct HoursFile: Identifiable {
+    let url = URL.temporaryDirectory.appending(path: "syss.la hours.csv")
+    var id: URL { url }
 
-    static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .commaSeparatedText) {
-            $0.state.csv(calendar: .app, locale: .current)
-        }
-        .suggestedFileName("syss.la hours.csv")
+    init(state: AppState) throws {
+        try state.csv(calendar: .app, locale: .current).write(to: url, options: .atomic)
     }
+}
+
+/// Shares a file on disk. Mail attaches that, but puts CSV that ShareLink hands over as data in the
+/// text of the message.
+private struct ShareSheet: UIViewControllerRepresentable {
+    let file: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [file], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
