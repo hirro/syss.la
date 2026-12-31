@@ -22,7 +22,7 @@ jobs:
   app:
     name: Build and launch the app
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       # The database only exists on Apple's platforms, so the Linux job skips its tests.
@@ -30,13 +30,15 @@ jobs:
         run: swift test --package-path ios/SysslaCore
       - name: Build
         run: |
-          xcodebuild build -project ios/Syssla.xcodeproj -scheme Syssla -configuration Debug \
+          xcodebuild build-for-testing -project ios/Syssla.xcodeproj -scheme Syssla \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO -quiet
+            CODE_SIGN_IDENTITY=- -quiet
       - name: Launch with sample data and take screenshots
         run: |
           device=$(xcrun simctl list devices available --json | jq -r \
             '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          echo "device=$device" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$device"
           xcrun simctl bootstatus "$device" -b
           xcrun simctl install "$device" build/Build/Products/Debug-iphonesimulator/Syssla.app
           mkdir screenshots
@@ -55,6 +57,18 @@ jobs:
             # The app must still be running, so a crash after launch fails the job.
             xcrun simctl spawn "$device" launchctl list | grep com.arnellconsulting.syssla
           done
+      - name: Use the app in the simulator
+        env:
+          TEST_RUNNER_SCREENSHOTS: ${{ github.workspace }}/screenshots
+        run: |
+          # Start as a new user, with a face enrolled for Face ID.
+          xcrun simctl uninstall "$device" com.arnellconsulting.syssla
+          xcrun simctl spawn "$device" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+          xcrun simctl spawn "$device" notifyutil -p com.apple.BiometricKit.enrollmentChanged
+          set -o pipefail
+          xcodebuild test-without-building -project ios/Syssla.xcodeproj -scheme Syssla \
+            -destination "id=$device" -derivedDataPath build -resultBundlePath tests.xcresult \
+            | grep -vE '^    t = .*(Checking|Waiting|Find|Wait for|Synthesize|Requesting|Snapshot)'
       # Small copies, so that the screens can be checked where artifacts can't be downloaded.
       - name: Screenshots as text
         if: always()

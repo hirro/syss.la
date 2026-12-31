@@ -128,6 +128,99 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		5A5500000000000000000120 /* SysslaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SysslaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5A5500000000000000000121 /* SysslaUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SysslaUITests; sourceTree = "<group>"; };
+		5A5500000000000000000122 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5A5500000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A55000000000000000000FF;
+			remoteInfo = Syssla;
+		};
+		5A5500000000000000000123 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A55000000000000000000FF /* Syssla */;
+			targetProxy = 5A5500000000000000000122 /* PBXContainerItemProxy */;
+		};
+		5A5500000000000000000124 /* SysslaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A5500000000000000000125;
+			buildPhases = (
+				5A5500000000000000000126 /* Sources */,
+				5A5500000000000000000127 /* Frameworks */,
+				5A5500000000000000000128 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5A5500000000000000000123 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5A5500000000000000000121 /* SysslaUITests */,
+			);
+			name = SysslaUITests;
+			productName = SysslaUITests;
+			productReference = 5A5500000000000000000120 /* SysslaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		5A5500000000000000000126 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A5500000000000000000127 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A5500000000000000000128 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5A5500000000000000000129 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arnellconsulting.syssla.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Syssla;
+			};
+			name = Debug;
+		};
+		5A550000000000000000012A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.arnellconsulting.syssla.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Syssla;
+			};
+			name = Release;
+		};
+		5A5500000000000000000125 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5A5500000000000000000129 /* Debug */,
+				5A550000000000000000012A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		5A5500000000000000000002 /* Syssla.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Syssla.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A5500000000000000000005 /* Syssla */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Syssla; sourceTree = "<group>"; };
 		5A5500000000000000000003 = {
@@ -136,6 +229,7 @@
 				5A5500000000000000000005 /* Syssla */,
 				5A5500000000000000000103 /* Shared */,
 				5A5500000000000000000104 /* SysslaWidgets */,
+				5A5500000000000000000121 /* SysslaUITests */,
 				5A5500000000000000000004 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -145,6 +239,7 @@
 			children = (
 				5A5500000000000000000002 /* Syssla.app */,
 				5A5500000000000000000102 /* SysslaWidgets.appex */,
+				5A5500000000000000000120 /* SysslaUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -201,6 +296,7 @@
 			targets = (
 				5A55000000000000000000FF /* Syssla */,
 				5A5500000000000000000107 /* SysslaWidgets */,
+				5A5500000000000000000124 /* SysslaUITests */,
 			);
 		};
 		5A5500000000000000000006 = {

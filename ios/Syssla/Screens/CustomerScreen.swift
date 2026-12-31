@@ -58,7 +58,7 @@ struct CustomerScreen: View {
                 LabeledContent("Rate per hour") {
                     HStack(spacing: 14) {
                         if showsRate {
-                            TextField("None", text: $rate)
+                            TextField("Rate per hour", text: $rate, prompt: Text("None"))
                                 .keyboardType(.decimalPad)
                                 .multilineTextAlignment(.trailing)
                                 .foregroundStyle(Theme.text)
@@ -112,7 +112,7 @@ struct CustomerScreen: View {
                 field("Cost centre", text: optional(\.costPlace))
                 LabeledContent("VAT") {
                     HStack(spacing: 6) {
-                        TextField("None", text: $vat)
+                        TextField("VAT", text: $vat, prompt: Text("None"))
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .foregroundStyle(Theme.text)
