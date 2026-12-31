@@ -12,6 +12,7 @@ import Testing
             period: calendar.dateInterval(of: .month, for: date("2025-11-15T12:00:00Z"))!)
 
         #expect(report.totalMinutes == 330)
+        #expect(report.billableMinutes == 285)
         #expect(report.customers.map(\.customerId) == ["acme", "forening", "nordwind"])
         #expect(report.customers.map(\.minutes) == [215, 45, 70])
         #expect(report.customers.map(\.amount) == [3404.17, nil, 102.08])

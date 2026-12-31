@@ -6,6 +6,8 @@ database, and syncs through your private iCloud. Rates and amounts are hidden un
 or your passcode.
 
 - `Syssla/`: the SwiftUI app
+- `SysslaWidgets/`: the running timer on the lock screen and in the Dynamic Island
+- `Shared/`: what the app and the widget both use
 - `SysslaCore/`: data, storage and reports, as a Swift package without any UI
 
 ## Run it
@@ -19,7 +21,7 @@ You need Xcode 26 or later. The app runs on iOS 18 and later.
 3. Press **Run**.
 
 To try the app with sample data, add the launch argument `-demoData YES`. Nothing
-is saved in that mode.
+is saved in that mode, and showing amounts does not ask for Face ID.
 
 ## Test it
 

@@ -15,13 +15,19 @@ final class AppModel {
 
     /// Nil when nothing can be saved.
     private let store: Store?
+    /// Whether this run of the app syncs, which the setting may no longer say.
+    let syncs: Bool
+    private let lockScreen = LockScreenTimer()
 
-    init(store: Store?) {
+    init(store: Store?, syncs: Bool = false) {
         self.store = store
+        self.syncs = syncs
     }
 
     /// Whether the data syncs through iCloud. A change is used the next time the app starts.
     static let syncSetting = "syncsWithICloud"
+    /// When iCloud last received something, in seconds since 1970.
+    static let lastBackupSetting = "lastBackup"
 
     static func forLaunch() -> AppModel {
         #if DEBUG
@@ -40,10 +46,10 @@ final class AppModel {
         #endif
 
         do {
+            let syncs = UserDefaults.standard.object(forKey: syncSetting) as? Bool ?? true
             let store = try Store(
-                url: .applicationSupportDirectory.appending(path: "syssla.store"),
-                syncsWithICloud: UserDefaults.standard.object(forKey: syncSetting) as? Bool ?? true)
-            let model = AppModel(store: store)
+                url: .applicationSupportDirectory.appending(path: "syssla.store"), syncsWithICloud: syncs)
+            let model = AppModel(store: store, syncs: syncs)
             model.state = try store.load()
             return model
         } catch {
@@ -61,9 +67,34 @@ final class AppModel {
         for await _ in changes.map({ _ in () }) {
             // Changes that could not be saved must not be replaced.
             guard let store, store.contains(state) else { continue }
-            if let new = try? store.load(), new != state { state = new }
+            if let new = try? store.load(), new != state {
+                state = new
+                await showOnLockScreen()
+            }
         }
     }
+
+    /// Remembers when iCloud last received something.
+    func followBackups() async {
+        let events = NotificationCenter.default.notifications(
+            named: NSPersistentCloudKitContainer.eventChangedNotification)
+        let backups = events.compactMap { notification -> Date? in
+            let key = NSPersistentCloudKitContainer.eventNotificationUserInfoKey
+            guard let event = notification.userInfo?[key] as? NSPersistentCloudKitContainer.Event,
+                event.type == .export, event.succeeded
+            else { return nil }
+            return event.endDate
+        }
+        for await date in backups {
+            UserDefaults.standard.set(date.timeIntervalSince1970, forKey: Self.lastBackupSetting)
+        }
+    }
+
+    func showOnLockScreen() async {
+        await lockScreen.show(state, now: .now)
+    }
+
+    // MARK: Changes
 
     /// Changes the data and saves it.
     func update(_ change: (inout AppState) -> Void) {
@@ -73,36 +104,17 @@ final class AppModel {
         } catch {
             notice = "Your last change could not be saved. \(error.localizedDescription)"
         }
+        Task { await showOnLockScreen() }
     }
-}
 
-#if DEBUG
-extension AppState {
-    /// Sample data for screenshots. Launch with `-demoData YES`.
-    static var demo: AppState {
-        let acme = Customer(id: "acme", name: "Acme Corp", rate: 950)
-        let nordwind = Customer(id: "nordwind", name: "Nordwind GmbH", rate: 87.5, currency: "EUR", vat: 0)
-        let shop = Project(id: "shop", customerId: "acme", name: "Web shop")
-        let today = Calendar.current.startOfDay(for: .now)
-        func entry(_ daysAgo: Int, _ hour: Double, _ hours: Double, _ customer: Customer, _ note: String?)
-            -> TimeEntry
-        {
-            let start = today.addingTimeInterval((Double(-daysAgo) * 24 + hour) * 3600)
-            return TimeEntry(
-                customerId: customer.id, projectId: customer.id == "acme" ? shop.id : nil, start: start,
-                end: start.addingTimeInterval(hours * 3600), note: note)
+    /// Starts a timer. One that is already running is saved first.
+    func start(_ work: Work) {
+        update {
+            $0.startTimer(customerId: work.customerId, projectId: work.projectId, note: nil, at: .now)
         }
-        var state = AppState(
-            records: Records(
-                customers: [acme, nordwind], projects: [shop],
-                entries: [
-                    entry(1, 8, 3.5, acme, "Checkout page"), entry(1, 13, 4, acme, nil),
-                    entry(2, 9, 6.25, nordwind, "Workshop"),
-                ]))
-        state.startTimer(
-            customerId: acme.id, projectId: shop.id, note: "Payment errors",
-            at: .now.addingTimeInterval(-4000))
-        return state
+    }
+
+    func stopTimer() {
+        update { $0.stopTimer(at: .now) }
     }
 }
-#endif

@@ -37,6 +37,8 @@ public struct Customer: Record {
 
     public static let defaultCurrency = "SEK"
     public var isArchived: Bool { archived ?? false }
+    /// Nil when time for this customer is not billable.
+    public var billableRate: Double? { rate.flatMap { $0 > 0 ? $0 : nil } }
     public var currencyCode: String { currency ?? Self.defaultCurrency }
 }
 

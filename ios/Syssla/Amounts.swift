@@ -26,18 +26,19 @@ enum DeviceOwner {
 
 /// Money, as a fixed number of dots until it is unlocked. Every rate and amount goes through here.
 struct AmountText: View {
+    static let hidden = "••••••"
+
     let amount: Double
     let currency: String
-    var suffix = ""
     @Environment(AmountLock.self) private var amounts
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         // The app switcher takes its picture while the app is inactive.
         if amounts.isUnlocked, scenePhase == .active {
-            Text(amount.formatted(.currency(code: currency)) + suffix)
+            Text(amount, format: .currency(code: currency)).monospacedDigit()
         } else {
-            Text("••••••").accessibilityLabel("Hidden amount")
+            Text(Self.hidden).accessibilityLabel("Hidden amount")
         }
     }
 }
@@ -46,10 +47,11 @@ struct AmountLockButton: View {
     @Environment(AmountLock.self) private var amounts
 
     var body: some View {
-        if amounts.isUnlocked {
-            Button("Hide amounts", systemImage: "eye.slash") { amounts.lock() }
-        } else {
-            Button("Show amounts", systemImage: "eye") { Task { await amounts.unlock() } }
+        Button(amounts.isUnlocked ? "Hide" : "Show") {
+            if amounts.isUnlocked { amounts.lock() } else { Task { await amounts.unlock() } }
         }
+        .fontWeight(.semibold)
+        .foregroundStyle(Theme.accent)
+        .accessibilityLabel(amounts.isUnlocked ? "Hide rates and amounts" : "Show rates and amounts")
     }
 }

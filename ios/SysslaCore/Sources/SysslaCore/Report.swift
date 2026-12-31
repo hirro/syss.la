@@ -15,7 +15,7 @@ public struct Report: Equatable, Sendable {
         /// Nil when the customer is missing from the data.
         public var name: String?
         public var minutes: Int
-        /// Excluding VAT. Nil when the customer has no rate.
+        /// Excluding VAT. Nil when the customer has no rate, which means the time is not billable.
         public var amount: Double?
         public var currency: String
         public var projects: [ProjectLine]
@@ -30,6 +30,7 @@ public struct Report: Equatable, Sendable {
 
     public var customers: [CustomerLine]
     public var totalMinutes: Int
+    public var billableMinutes: Int { customers.filter { $0.amount != nil }.reduce(0) { $0 + $1.minutes } }
     /// One total per currency, excluding VAT.
     public var totals: [Total]
 
@@ -50,7 +51,7 @@ public struct Report: Equatable, Sendable {
             }
             return CustomerLine(
                 customerId: id, name: customer?.name, minutes: minutes,
-                amount: customer?.rate.map { Self.amount(minutes: minutes, rate: $0) },
+                amount: customer?.billableRate.map { Self.amount(minutes: minutes, rate: $0) },
                 currency: customer?.currencyCode ?? Customer.defaultCurrency,
                 projects: projects.sorted { ($0.name ?? "", $0.id) < ($1.name ?? "", $1.id) })
         }

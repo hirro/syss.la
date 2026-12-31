@@ -3,213 +3,218 @@ import SysslaCore
 
 struct TimerScreen: View {
     @Environment(AppModel.self) private var model
-    @State private var isStarting = false
-    @State private var editor: EntryEditor.Draft?
-
-    private var days: [(day: Date, entries: [TimeEntry])] {
-        Dictionary(grouping: model.state.records.entries) { Calendar.current.startOfDay(for: $0.start) }
-            .map { ($0, $1.sorted { $0.start > $1.start }) }
-            .sorted { $0.day > $1.day }
-    }
+    @State private var edited: TimeEntry?
 
     var body: some View {
+        let days = model.state.entries(by: .day, in: .app)
+        let today = Calendar.app.startOfDay(for: .now)
         NavigationStack {
             List {
                 Section {
-                    if let timer = model.state.activeTimer {
-                        RunningTimerRow(timer: timer)
-                    } else if model.state.activeCustomers.isEmpty {
-                        Text("Add a customer to start tracking time.").foregroundStyle(.secondary)
-                    } else {
-                        Button("Start timer", systemImage: "play.fill") { isStarting = true }
-                    }
-                }
-                ForEach(days, id: \.day) { day, entries in
-                    Section {
-                        ForEach(entries) { entry in
-                            Button { editor = .init(entry) } label: { EntryRow(entry: entry) }
-                                .foregroundStyle(.primary)
-                                .swipeActions(edge: .leading) {
-                                    Button("Continue", systemImage: "play.fill") { resume(entry) }
-                                        .tint(.accentColor)
-                                }
-                                .swipeActions {
-                                    Button("Delete", systemImage: "trash", role: .destructive) {
-                                        delete(entry)
-                                    }
-                                }
+                    ForEach(days.first { $0.start == today }?.entries ?? [], content: row)
+                } header: {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Today").font(.headline)
+                        Spacer()
+                        TimelineView(.periodic(from: .now, by: 1)) { context in
+                            HoursText(minutes: model.state.minutes(on: today, in: .app, now: context.date))
+                                .font(.largeTitle.bold())
                         }
+                    }
+                    .dayHeader()
+                }
+                ForEach(days.filter { $0.start != today }) { day in
+                    Section {
+                        ForEach(day.entries, content: row)
                     } header: {
                         HStack {
-                            Text(day, format: .dateTime.weekday().day().month())
+                            Text(day.start, format: .dateTime.weekday(.wide).day().month(.wide))
                             Spacer()
-                            Text(entries.totalMinutes.asHours).monospacedDigit()
+                            HoursText(minutes: day.entries.totalMinutes)
                         }
+                        .font(.headline)
+                        .dayHeader()
                     }
                 }
             }
+            .cards()
             .navigationTitle("Timer")
-            .toolbar {
-                Button("Add entry", systemImage: "plus") {
-                    editor = .new(customerId: model.state.activeCustomers.first?.id)
+            .mainToolbar(addsTime: true)
+            .safeAreaInset(edge: .bottom) {
+                Group {
+                    if let timer = model.state.activeTimer {
+                        RunningTimer(timer: timer)
+                    } else {
+                        StartPanel()
+                    }
                 }
-                .disabled(model.state.activeCustomers.isEmpty)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
             }
-            .sheet(isPresented: $isStarting) { StartTimerSheet() }
-            .sheet(item: $editor) { EntryEditor(draft: $0) }
+            .sheet(item: $edited) { EntryEditor(entry: $0) }
         }
     }
 
-    private func resume(_ entry: TimeEntry) {
-        model.update {
-            $0.startTimer(
-                customerId: entry.customerId, projectId: entry.projectId, note: entry.note, at: .now)
+    private func row(_ entry: TimeEntry) -> some View {
+        EntryRow(entry: entry) {
+            edited = entry
+        } start: {
+            model.start(entry.work)
         }
-    }
-
-    private func delete(_ entry: TimeEntry) {
-        model.update { $0.records.entries.removeAll { $0.id == entry.id } }
+        .listRowBackground(Theme.card)
+        .listRowInsets(EdgeInsets(top: 0, leading: 14, bottom: 0, trailing: 0))
+        .swipeActions {
+            Button("Delete", systemImage: "trash", role: .destructive) {
+                model.update { $0.records.entries.removeAll { $0.id == entry.id } }
+            }
+        }
     }
 }
 
-private struct RunningTimerRow: View {
-    let timer: ActiveTimer
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        HStack {
-            VStack(alignment: .leading) {
-                Text(timer.start, style: .timer).font(.largeTitle).monospacedDigit()
-                WorkLabel(customerId: timer.customerId, projectId: timer.projectId, note: timer.note)
-            }
-            Spacer()
-            Button("Stop timer", systemImage: "stop.circle.fill") {
-                model.update { $0.stopTimer(at: .now) }
-            }
-            .labelStyle(.iconOnly)
-            .font(.system(size: 44))
-            .foregroundStyle(.red)
-            .buttonStyle(.plain)
-        }
+extension View {
+    fileprivate func dayHeader() -> some View {
+        foregroundStyle(Theme.text)
+            .textCase(nil)
+            .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4))
     }
 }
 
 private struct EntryRow: View {
     let entry: TimeEntry
-
-    var body: some View {
-        HStack {
-            WorkLabel(customerId: entry.customerId, projectId: entry.projectId, note: entry.note)
-            Spacer()
-            VStack(alignment: .trailing) {
-                Text(entry.billableMinutes.asHours)
-                if let end = entry.end {
-                    Text(entry.start..<end, format: .interval.hour().minute())
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            .monospacedDigit()
-        }
-        .contentShape(.rect)
-    }
-}
-
-/// What the time was spent on: customer, project and note.
-private struct WorkLabel: View {
-    let customerId: String
-    let projectId: String?
-    let note: String?
+    let edit: () -> Void
+    let start: () -> Void
     @Environment(AppModel.self) private var model
 
-    var body: some View {
-        VStack(alignment: .leading) {
-            Text(model.state.customerName(customerId))
-            let details = [model.state.projectName(projectId), note].compactMap(\.self)
-            if !details.isEmpty {
-                Text(details.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
-            }
-        }
+    private var details: String {
+        var text = entry.start.timeOfDay
+        if let end = entry.end { text += "–" + end.timeOfDay }
+        if let note = entry.note { text += "  " + note }
+        return text
     }
-}
-
-private struct StartTimerSheet: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    @State private var customerId = ""
-    @State private var projectId: String?
-    @State private var note = ""
 
     var body: some View {
-        NavigationStack {
-            Form {
-                WorkPicker(customerId: $customerId, projectId: $projectId)
-                TextField("Note", text: $note)
-            }
-            .navigationTitle("Start timer")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Start") {
-                        model.update {
-                            $0.startTimer(
-                                customerId: customerId, projectId: projectId, note: note.trimmedOrNil,
-                                at: .now)
-                        }
-                        dismiss()
+        let name = model.state.name(of: entry.work)
+        HStack(spacing: 0) {
+            Button(action: edit) {
+                HStack(spacing: 12) {
+                    Dot(color: model.state.color(of: entry.customerId))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(name).font(.callout.weight(.semibold))
+                        Text(details).font(.subheadline).foregroundStyle(Theme.secondary)
                     }
-                    .disabled(customerId.isEmpty)
+                    .lineLimit(1)
+                    Spacer(minLength: 0)
+                    HoursText(minutes: entry.billableMinutes).font(.callout.weight(.semibold))
                 }
+                .frame(minHeight: 68)
+                .contentShape(.rect)
             }
-            .onAppear {
-                // Most often, work continues for the customer of the latest entry.
-                let latest = model.state.records.entries.max { $0.start < $1.start }
-                let customers = model.state.activeCustomers
-                if let latest, customers.contains(where: { $0.id == latest.customerId }) {
-                    customerId = latest.customerId
-                } else {
-                    customerId = customers.first?.id ?? ""
-                }
+            .accessibilityHint("Edits the entry")
+            Button(action: start) {
+                Image(systemName: "play.fill").font(.footnote)
+                    .foregroundStyle(Theme.secondary)
+                    .frame(width: 48, height: 48)
+                    .contentShape(.rect)
             }
+            .accessibilityLabel("Start \(name) again")
+            // Archived work can't be started.
+            .disabled(!model.state.isActive(entry.work))
         }
-        .presentationDetents([.medium])
+        // Without a style of their own, a tap anywhere in the row would press both buttons.
+        .buttonStyle(.plain)
     }
 }
 
-/// Picks a customer and one of its projects.
-struct WorkPicker: View {
-    @Binding var customerId: String
-    @Binding var projectId: String?
+private struct RunningTimer: View {
+    let timer: ActiveTimer
     @Environment(AppModel.self) private var model
 
-    /// Archived choices are only offered while they are selected.
-    private var customers: [Customer] {
-        let state = model.state
-        return state.activeCustomers + state.records.customers.filter { $0.isArchived && $0.id == customerId }
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(model.state.name(of: timer.work)).font(.callout.weight(.semibold)).lineLimit(1)
+                Text(timer.start, style: .timer)
+                    .font(.system(size: 44, weight: .bold)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text("Started \(timer.start.timeOfDay)").font(.subheadline.weight(.medium))
+            }
+            Spacer(minLength: 0)
+            Button { model.stopTimer() } label: {
+                Image(systemName: "stop.fill").font(.system(size: 28))
+                    .foregroundStyle(.white)
+                    .frame(width: 76, height: 76)
+                    .background(Theme.onOrange, in: .circle)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Stop timer")
+        }
+        .padding(EdgeInsets(top: 16, leading: 20, bottom: 16, trailing: 16))
+        .foregroundStyle(Theme.onOrange)
+        .background(Theme.orange, in: .rect(cornerRadius: 28))
     }
+}
 
-    private var projects: [Project] {
-        let state = model.state
-        return state.activeProjects(of: customerId)
-            + state.records.projects.filter { $0.isArchived && $0.id == projectId }
-    }
+/// Starts the last project again with one tap.
+private struct StartPanel: View {
+    @Environment(AppModel.self) private var model
+    @State private var isChoosing = false
 
     var body: some View {
-        Picker("Customer", selection: $customerId) {
-            if !customers.contains(where: { $0.id == customerId }) {
-                Text(model.state.customerName(customerId)).tag(customerId)
+        let recent = model.state.recentWork(limit: 2)
+        VStack(spacing: 8) {
+            Button {
+                if let last = recent.first { model.start(last) } else { isChoosing = true }
+            } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "play.fill").font(.title2)
+                    if let last = recent.first {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Start again").font(.subheadline.weight(.medium))
+                            Text(model.state.name(of: last)).font(.headline).lineLimit(1)
+                        }
+                    } else {
+                        Text("Start timer").font(.headline)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 20)
+                .frame(height: 68)
+                .foregroundStyle(Theme.onOrange)
+                .background(Theme.orange, in: .rect(cornerRadius: 20))
             }
-            ForEach(customers) { Text($0.name).tag($0.id) }
-        }
-        .onChange(of: customerId) {
-            if !projects.contains(where: { $0.id == projectId && $0.customerId == customerId }) {
-                projectId = nil
+            if !recent.isEmpty {
+                HStack(spacing: 8) {
+                    if recent.count > 1 {
+                        Button { model.start(recent[1]) } label: {
+                            Text(model.state.name(of: recent[1])).lineLimit(1)
+                                .padding(.horizontal, 14)
+                                .frame(maxWidth: .infinity, minHeight: 50)
+                                .background(Theme.button, in: .rect(cornerRadius: 18))
+                        }
+                        .accessibilityLabel("Start \(model.state.name(of: recent[1]))")
+                    }
+                    Button { isChoosing = true } label: {
+                        Text("Other")
+                            .padding(.horizontal, 22)
+                            .frame(maxWidth: recent.count > 1 ? nil : .infinity, minHeight: 50)
+                            .background(Theme.button, in: .rect(cornerRadius: 18))
+                    }
+                    .accessibilityLabel("Start another project")
+                }
+                .font(.subheadline.weight(.semibold))
             }
         }
-        if !projects.isEmpty {
-            Picker("Project", selection: $projectId) {
-                Text("None").tag(String?.none)
-                ForEach(projects) { Text($0.name).tag(Optional($0.id)) }
+        .buttonStyle(.plain)
+        .padding(10)
+        .background(Theme.raised, in: .rect(cornerRadius: 28))
+        .sheet(isPresented: $isChoosing) {
+            NavigationStack {
+                WorkChooser { model.start($0) }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") { isChoosing = false }
+                        }
+                    }
             }
         }
     }

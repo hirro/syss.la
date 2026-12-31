@@ -45,13 +45,23 @@ jobs:
           sleep 8
           xcrun simctl io "$device" screenshot screenshots/first-launch.png
           xcrun simctl spawn "$device" launchctl list | grep com.arnellconsulting.syssla
-          for tab in timer report customers settings; do
+          for screen in timer:timer timer:idle timer:entry timer:choose calendar:calendar \
+            billing:billing billing:amounts timer:settings timer:customer; do
+            tab=${screen%:*} name=${screen#*:}
             xcrun simctl launch --terminate-running-process "$device" com.arnellconsulting.syssla \
-              -demoData YES -selectedTab "$tab"
-            sleep 8
-            xcrun simctl io "$device" screenshot "screenshots/$tab.png"
+              -demoData YES -selectedTab "$tab" -demoScreen "$name" -AppleLocale en_SE
+            sleep 6
+            xcrun simctl io "$device" screenshot "screenshots/$name.png"
             # The app must still be running, so a crash after launch fails the job.
             xcrun simctl spawn "$device" launchctl list | grep com.arnellconsulting.syssla
+          done
+      # Small copies, so that the screens can be checked where artifacts can't be downloaded.
+      - name: Screenshots as text
+        if: always()
+        run: |
+          for file in screenshots/*.png; do
+            sips -Z 844 -s format jpeg -s formatOptions 50 "$file" --out small.jpg > /dev/null
+            echo "SCREENSHOT $(basename "$file" .png) $(base64 -i small.jpg | tr -d '\n')"
           done
       - uses: actions/upload-artifact@v4
         if: always()
