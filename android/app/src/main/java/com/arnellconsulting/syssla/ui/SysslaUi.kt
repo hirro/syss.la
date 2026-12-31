@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,8 +53,10 @@ fun SysslaUi(model: AppModel, onShowAmounts: () -> Unit) = SysslaTheme {
                 return@Column
             }
             if (model.saveFailed) SaveFailed()
+            // Keeps the chosen day and how far a list is scrolled while another screen is on top.
+            val tabs = rememberSaveableStateHolder()
             when (val screen = model.screen) {
-                null -> Tabs(model, state, onShowAmounts)
+                null -> tabs.SaveableStateProvider("tabs") { Tabs(model, state, onShowAmounts) }
                 // A new screen of the same kind starts from the top.
                 else -> key(screen) {
                     when (screen) {
