@@ -38,6 +38,14 @@ yarn-error.*
 
 app-example
 
-# generated native folders
+# generated native folder
 /ios
-/android
+
+# Android build
+android/.gradle/
+android/**/build/
+android/local.properties
+*.keystore
+keystore.properties
+*.aab
+*.apk
