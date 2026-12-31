@@ -40,8 +40,11 @@ struct SysslaApp: App {
                 .task { await model.followBackups() }
                 .task { await model.showOnLockScreen() }
                 .onChange(of: scenePhase) {
-                    // Not when it becomes inactive, because asking for Face ID does that too.
-                    if scenePhase == .background { amounts.lock() }
+                    switch scenePhase {
+                    case .background: amounts.lock()
+                    case .inactive: amounts.lockUnlessAsking()
+                    default: break
+                    }
                 }
         }
     }

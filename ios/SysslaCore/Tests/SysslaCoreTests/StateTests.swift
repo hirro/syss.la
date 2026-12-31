@@ -28,6 +28,19 @@ import Testing
         #expect(!lock.isUnlocked)
     }
 
+    @Test func becomingInactiveLocksExceptWhileAsking() async {
+        var becomeInactive: (() -> Void)?
+        let lock = AmountLock {
+            becomeInactive?()
+            return true
+        }
+        becomeInactive = { lock.lockUnlessAsking() }
+        await lock.unlock()
+        #expect(lock.isUnlocked)
+        lock.lockUnlessAsking()
+        #expect(!lock.isUnlocked)
+    }
+
     @Test func staysLockedWhenLockedWhileAsking() async {
         var lockAgain: (() -> Void)?
         let lock = AmountLock {

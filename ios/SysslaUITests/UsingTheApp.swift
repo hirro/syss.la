@@ -145,9 +145,12 @@ final class UsingTheApp: XCTestCase {
                 tap(entry)
                 app.swipeUp()
                 tap(app.buttons["Delete entry"].firstMatch)
-                let confirm = app.buttons.matching(identifier: "Delete entry")
-                XCTAssertTrue(waitUntil { confirm.count > 1 || app.sheets.buttons["Delete entry"].exists })
-                confirm.allElementsBoundByIndex.last?.tap()
+                // The question has a button with the same name, and covers the first.
+                let buttons = app.buttons.matching(identifier: "Delete entry")
+                XCTAssertTrue(waitUntil { buttons.count > 1 }, app.debugDescription)
+                sleep(1)
+                shoot("10-delete")
+                buttons.allElementsBoundByIndex.first { $0.isHittable }?.tap()
                 XCTAssertTrue(waitUntil { self.entries.count == left }, "\(entries.count) entries")
             }
             relaunch()
@@ -164,17 +167,14 @@ final class UsingTheApp: XCTestCase {
         tap(button(beginning: "Webb"))
         expect(app.buttons["Stop timer"])
         sleep(2)
-        XCUIDevice.shared.press(.home)
-        sleep(2)
-        // The notification center shows the same as the lock screen.
-        let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.001))
-        top.press(
-            forDuration: 0.1,
-            thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
-        sleep(2)
-        shoot("11-lock-screen")
+        XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
+        sleep(3)
+        XCUIDevice.shared.press(.home)  // Turns the screen on.
         let stop = springboard.buttons["Stop timer"].firstMatch
-        tap(stop)
+        let isShown = stop.waitForExistence(timeout: 20)
+        shoot("11-lock-screen")
+        XCTAssertTrue(isShown, springboard.debugDescription)
+        stop.tap()
         XCTAssertTrue(stop.waitForNonExistence(timeout: 10))
         app.activate()
         expect(entry)

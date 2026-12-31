@@ -69,6 +69,12 @@ jobs:
           xcodebuild test-without-building -project ios/Syssla.xcodeproj -scheme Syssla \
             -destination "id=$device" -derivedDataPath build -resultBundlePath tests.xcresult \
             | grep -vE '^    t = .*(Checking|Waiting|Find|Wait for|Synthesize|Requesting|Snapshot)'
+      - name: What the simulator logged
+        if: failure()
+        run: |
+          xcrun simctl spawn "$device" log show --last 4m --style compact --predicate \
+            'process == "Syssla" OR process == "SysslaWidgets" OR eventMessage CONTAINS "arnellconsulting"' \
+            | grep -iE 'activit|lock screen|error|denied' | tail -150
       # Small copies, so that the screens can be checked where artifacts can't be downloaded.
       - name: Screenshots as text
         if: always()

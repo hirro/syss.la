@@ -23,6 +23,12 @@ public final class AmountLock {
         if confirmed, asked == generation { isUnlocked = true }
     }
 
+    /// For when the app becomes inactive, such as in the app switcher. The question for Face ID
+    /// makes it inactive too, and must not lock.
+    public func lockUnlessAsking() {
+        if !isAuthenticating { lock() }
+    }
+
     public func lock() {
         generation += 1
         isUnlocked = false

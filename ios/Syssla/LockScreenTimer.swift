@@ -1,5 +1,6 @@
 import ActivityKit
 import Foundation
+import OSLog
 import SysslaCore
 
 /// Keeps the lock screen in step with the timer.
@@ -41,7 +42,11 @@ final class LockScreenTimer {
         let new = ActivityContent(state: content, staleDate: nil)
         if activities.isEmpty {
             // Fails when the user has turned Live Activities off. The timer works without.
-            _ = try? Activity.request(attributes: TimerAttributes(), content: new)
+            do {
+                _ = try Activity.request(attributes: TimerAttributes(), content: new)
+            } catch {
+                Logger().error("The timer is not on the lock screen: \(error, privacy: .public)")
+            }
         } else {
             await activities.removeFirst().update(new)
             for activity in activities { await activity.end(nil, dismissalPolicy: .immediate) }
