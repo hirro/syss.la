@@ -1,5 +1,6 @@
 import ActivityKit
 import AppIntents
+import Foundation
 
 /// The running timer as shown on the lock screen and in the Dynamic Island.
 struct TimerAttributes: ActivityAttributes {
