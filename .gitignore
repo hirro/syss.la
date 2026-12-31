@@ -42,3 +42,12 @@ app-example
 xcuserdata/
 DerivedData/
 .build/
+
+# Android build
+android/.gradle/
+android/**/build/
+android/local.properties
+*.keystore
+keystore.properties
+*.aab
+*.apk
