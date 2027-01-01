@@ -43,12 +43,17 @@ final class AppModel {
                 fatalError("The sample data can't be stored: \(error)")
             }
         }
+        if UserDefaults.standard.bool(forKey: "prepareICloud") {
+            // Without a store of its own, because only one can sync at a time.
+            let model = AppModel(store: nil)
+            Task { model.notice = await CloudSchema.prepare() }
+            return model
+        }
         #endif
 
         do {
             let syncs = UserDefaults.standard.object(forKey: syncSetting) as? Bool ?? true
-            let store = try Store(
-                url: .applicationSupportDirectory.appending(path: "syssla.store"), syncsWithICloud: syncs)
+            let store = try openStore(syncs: syncs)
             let model = AppModel(store: store, syncs: syncs)
             model.state = try store.load()
             return model
@@ -59,6 +64,29 @@ final class AppModel {
                 "The data on this iPhone can't be read, so nothing will be saved. \(error.localizedDescription)"
             return model
         }
+    }
+
+    /// Development and released versions sync with different iCloud environments. A database remembers
+    /// what it has uploaded, so each kind needs its own: otherwise nothing old reaches the other one.
+    private static func openStore(syncs: Bool) throws -> Store {
+        let development = URL.applicationSupportDirectory.appending(path: "syssla.store")
+        #if DEBUG
+        return try Store(url: development, syncsWithICloud: syncs)
+        #else
+        let store = try Store(
+            url: .applicationSupportDirectory.appending(path: "hours.store"), syncsWithICloud: syncs)
+        // The first released version replaces a development version and takes over its data.
+        let settings = UserDefaults.standard
+        let isTakenOver = "tookOverDevelopmentData"
+        if !settings.bool(forKey: isTakenOver) {
+            if FileManager.default.fileExists(atPath: development.path(percentEncoded: false)) {
+                try store.copy(from: Store(url: development))
+                settings.removeObject(forKey: lastBackupSetting)
+            }
+            settings.set(true, forKey: isTakenOver)
+        }
+        return store
+        #endif
     }
 
     /// Reloads the data whenever the database changes, which is also how changes from iCloud arrive.

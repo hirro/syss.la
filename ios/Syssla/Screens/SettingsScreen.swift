@@ -3,6 +3,9 @@ import SysslaCore
 import UIKit
 
 struct SettingsScreen: View {
+    private static let privacyPolicy = URL(
+        string: "https://github.com/hirro/syss.la/blob/main/ios/PRIVACY.md")!
+
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @AppStorage(HoursText.setting) private var hoursAsTime = false
@@ -65,6 +68,10 @@ struct SettingsScreen: View {
                         ShareSheet(file: file.url)
                             .presentationDetents([.medium, .large])
                             .ignoresSafeArea()
+                    }
+                    Link(destination: Self.privacyPolicy) {
+                        Text("Privacy policy").fontWeight(.semibold).foregroundStyle(Theme.accent)
+                            .frame(minHeight: 44)
                     }
                 } header: {
                     header("Your data")
