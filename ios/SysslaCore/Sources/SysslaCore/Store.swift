@@ -70,6 +70,23 @@ public final class Store {
         saved = state
     }
 
+    /// Adds everything in another database, which is left as it is. Doing it twice changes nothing.
+    public func copy(from other: Store) throws {
+        let mine = try load()
+        var state = try other.load()
+        for customer in mine.records.customers where state.records.customers.byID[customer.id] == nil {
+            state.records.customers.append(customer)
+        }
+        for project in mine.records.projects where state.records.projects.byID[project.id] == nil {
+            state.records.projects.append(project)
+        }
+        for entry in mine.records.entries where state.records.entries.byID[entry.id] == nil {
+            state.records.entries.append(entry)
+        }
+        state.activeTimer = state.activeTimer ?? mine.activeTimer
+        try save(state)
+    }
+
     /// Whether `state` has been saved.
     public func contains(_ state: AppState) -> Bool { state == saved }
 

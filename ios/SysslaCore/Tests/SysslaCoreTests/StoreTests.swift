@@ -36,6 +36,25 @@ import Testing
         #expect(reopened.activeTimer == nil)
     }
 
+    @Test func copyingKeepsTheDataOfBoth() throws {
+        let (old, new) = (try Store(url: nil), try Store(url: nil))
+        var state = AppState(records: example)
+        state.startTimer(customerId: "a", projectId: "p", note: "x", at: .now)
+        try old.save(state)
+        try new.save(AppState(records: Records(entries: [entry("already here")])))
+
+        try new.copy(from: old)
+        try new.copy(from: old)
+        #expect(sorted(try old.load()) == sorted(state))
+        state.records.entries.append(entry("already here"))
+        #expect(sorted(try new.load()) == sorted(state))
+        // Only one timer was added.
+        var stopped = try new.load()
+        stopped.stopTimer(at: .now)
+        try new.save(stopped)
+        #expect(try new.load().activeTimer == nil)
+    }
+
     @Test func stoppingATimerLeavesTheOneFromAnotherDevice() throws {
         let store = try Store(url: nil)
         var (older, newer) = (AppState(), AppState())
